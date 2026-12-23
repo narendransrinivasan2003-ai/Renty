@@ -7,3 +7,7 @@ xcuserdata/
 DerivedData/
 build/
 .DS_Store
+
+# React Web App
+web/node_modules/
+web/dist/
