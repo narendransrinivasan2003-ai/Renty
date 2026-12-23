@@ -6,13 +6,33 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		199DD3585AD73F3B6E822197 /* Pods_Renty.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B1E6A3C9C15AD2BA55D14CA8 /* Pods_Renty.framework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		3118A0FF2EDAAFC800A68814 /* Renty.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Renty.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8827CE3217DB7F67172A3382 /* Pods-Renty.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Renty.debug.xcconfig"; path = "Target Support Files/Pods-Renty/Pods-Renty.debug.xcconfig"; sourceTree = "<group>"; };
+		A0E7CA3C5F59CC800B8D9BD9 /* Pods-Renty.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Renty.release.xcconfig"; path = "Target Support Files/Pods-Renty/Pods-Renty.release.xcconfig"; sourceTree = "<group>"; };
+		B1E6A3C9C15AD2BA55D14CA8 /* Pods_Renty.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Renty.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		31D275BC2F04CC080037927B /* Exceptions for "Renty" folder in "Renty" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 3118A0FE2EDAAFC800A68814 /* Renty */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		3118A1012EDAAFC800A68814 /* Renty */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				31D275BC2F04CC080037927B /* Exceptions for "Renty" folder in "Renty" target */,
+			);
 			path = Renty;
 			sourceTree = "<group>";
 		};
@@ -23,6 +43,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				199DD3585AD73F3B6E822197 /* Pods_Renty.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -34,6 +55,8 @@
 			children = (
 				3118A1012EDAAFC800A68814 /* Renty */,
 				3118A1002EDAAFC800A68814 /* Products */,
+				D6448D189E2299E2F3117F07 /* Pods */,
+				9E71F984C5FF673EF705FFCC /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -45,6 +68,23 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		9E71F984C5FF673EF705FFCC /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				B1E6A3C9C15AD2BA55D14CA8 /* Pods_Renty.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		D6448D189E2299E2F3117F07 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				8827CE3217DB7F67172A3382 /* Pods-Renty.debug.xcconfig */,
+				A0E7CA3C5F59CC800B8D9BD9 /* Pods-Renty.release.xcconfig */,
+			);
+			path = Pods;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -52,9 +92,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 3118A10A2EDAAFC900A68814 /* Build configuration list for PBXNativeTarget "Renty" */;
 			buildPhases = (
+				96160DF809C09291501862D4 /* [CP] Check Pods Manifest.lock */,
 				3118A0FB2EDAAFC800A68814 /* Sources */,
 				3118A0FC2EDAAFC800A68814 /* Frameworks */,
 				3118A0FD2EDAAFC800A68814 /* Resources */,
+				4D8A62FEFF755505989FD63B /* [CP] Embed Pods Frameworks */,
+				F309F8486FCF7C6240323C9A /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -64,8 +107,6 @@
 				3118A1012EDAAFC800A68814 /* Renty */,
 			);
 			name = Renty;
-			packageProductDependencies = (
-			);
 			productName = Renty;
 			productReference = 3118A0FF2EDAAFC800A68814 /* Renty.app */;
 			productType = "com.apple.product-type.application";
@@ -113,6 +154,73 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		4D8A62FEFF755505989FD63B /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Renty/Pods-Renty-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			inputPaths = (
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Renty/Pods-Renty-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Renty/Pods-Renty-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		96160DF809C09291501862D4 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Renty-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		F309F8486FCF7C6240323C9A /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Renty/Pods-Renty-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			inputPaths = (
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Renty/Pods-Renty-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Renty/Pods-Renty-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		3118A0FB2EDAAFC800A68814 /* Sources */ = {
@@ -163,7 +271,7 @@
 				DEVELOPMENT_TEAM = J93L8HVLVU;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -227,7 +335,7 @@
 				DEVELOPMENT_TEAM = J93L8HVLVU;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -248,19 +356,22 @@
 		};
 		3118A10B2EDAAFC900A68814 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8827CE3217DB7F67172A3382 /* Pods-Renty.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = J93L8HVLVU;
+				DEVELOPMENT_TEAM = V9L7B62R22;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Renty/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -280,19 +391,22 @@
 		};
 		3118A10C2EDAAFC900A68814 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A0E7CA3C5F59CC800B8D9BD9 /* Pods-Renty.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = J93L8HVLVU;
+				DEVELOPMENT_TEAM = V9L7B62R22;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Renty/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

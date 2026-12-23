@@ -1,0 +1,9 @@
+# CocoaPods
+Pods/
+
+# Xcode user data & build artifacts
+xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+build/
+.DS_Store
