@@ -36,12 +36,19 @@ struct EmptyChat: View {
 
 struct RootsView: View {
     @AppStorage("userChatid") private var userChatid: String = ""
+    @AppStorage("username") private var userName: String = ""
     @StateObject private var vm = CometChatViewModel()
     @State private var searchText = ""
+    @State private var showSearch = false
+    @State private var selectedFilter = 0 // 0 = All Chats, 1 = Unread
 
     private var filteredConversations: [Conversation] {
-        guard !searchText.isEmpty else { return vm.conversations }
-        return vm.conversations.filter { conv in
+        var list = vm.conversations
+        if selectedFilter == 1 {
+            list = list.filter { $0.unreadMessageCount > 0 }
+        }
+        guard !searchText.isEmpty else { return list }
+        return list.filter { conv in
             let name = (conv.conversationWith as? User)?.name ?? ""
             return name.localizedCaseInsensitiveContains(searchText)
         }
@@ -58,41 +65,86 @@ struct RootsView: View {
                     RentyLiquidBackground()
 
                     VStack(spacing: 14) {
-                        // Header
+                        // Header matching reference ("Hello, <Name>")
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Chats")
-                                    .font(.system(size: 26, weight: .bold, design: .rounded))
-                                    .foregroundColor(RentyPalette.inkPrimary)
-                                Text("Messages with owners & renters")
+                                Text("Hello,")
                                     .font(.caption)
                                     .foregroundColor(RentyPalette.inkSecondary)
+                                Text(userName.isEmpty ? "Chats" : userName)
+                                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                                    .foregroundColor(RentyPalette.inkPrimary)
                             }
                             Spacer()
-                            if totalUnread > 0 {
-                                Text("\(totalUnread) Unread")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundColor(RentyPalette.accentStart)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
+                            Button {
+                                withAnimation(.spring(response: 0.25)) {
+                                    showSearch.toggle()
+                                    if !showSearch { searchText = "" }
+                                }
+                            } label: {
+                                Image(systemName: showSearch ? "xmark" : "magnifyingglass")
+                                    .foregroundColor(RentyPalette.inkPrimary)
+                                    .padding(11)
+                                    .liquidGlassPill(fillOpacity: 0.85)
+                            }
+
+                            Button {
+                                vm.fetchConversations()
+                            } label: {
+                                Image(systemName: "arrow.clockwise")
+                                    .foregroundColor(RentyPalette.inkPrimary)
+                                    .padding(11)
                                     .liquidGlassPill(fillOpacity: 0.85)
                             }
                         }
                         .padding(.horizontal, 20)
                         .padding(.top, 10)
 
-                        // Search bar
-                        HStack(spacing: 10) {
-                            Image(systemName: "magnifyingglass")
-                                .foregroundColor(RentyPalette.inkSecondary)
-                            TextField("Search chats...", text: $searchText)
-                                .foregroundColor(RentyPalette.inkPrimary)
-                                .autocorrectionDisabled(true)
+                        // Segmented Pill: All Chats | Unread
+                        HStack(spacing: 6) {
+                            Button {
+                                withAnimation(.spring(response: 0.25)) { selectedFilter = 0 }
+                            } label: {
+                                Text("All Chats")
+                                    .font(.subheadline.weight(.semibold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 10)
+                                    .background(
+                                        Capsule().fill(selectedFilter == 0 ? RentyPalette.accentStart : Color.clear)
+                                    )
+                                    .foregroundColor(selectedFilter == 0 ? .white : RentyPalette.inkSecondary)
+                            }
+
+                            Button {
+                                withAnimation(.spring(response: 0.25)) { selectedFilter = 1 }
+                            } label: {
+                                Text(totalUnread > 0 ? "Unread (\(totalUnread))" : "Unread")
+                                    .font(.subheadline.weight(.semibold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 10)
+                                    .background(
+                                        Capsule().fill(selectedFilter == 1 ? RentyPalette.accentStart : Color.clear)
+                                    )
+                                    .foregroundColor(selectedFilter == 1 ? .white : RentyPalette.inkSecondary)
+                            }
                         }
-                        .padding(.vertical, 10)
-                        .padding(.horizontal, 14)
-                        .liquidGlassCard(cornerRadius: 16, fillOpacity: 0.78)
+                        .padding(4)
+                        .liquidGlassPill(fillOpacity: 0.80)
                         .padding(.horizontal, 16)
+
+                        if showSearch {
+                            HStack(spacing: 10) {
+                                Image(systemName: "magnifyingglass")
+                                    .foregroundColor(RentyPalette.inkSecondary)
+                                TextField("Search chats...", text: $searchText)
+                                    .foregroundColor(RentyPalette.inkPrimary)
+                                    .autocorrectionDisabled(true)
+                            }
+                            .padding(.vertical, 10)
+                            .padding(.horizontal, 14)
+                            .liquidGlassCard(cornerRadius: 16, fillOpacity: 0.82)
+                            .padding(.horizontal, 16)
+                        }
 
                         // Conversations List
                         ScrollView(showsIndicators: false) {
@@ -260,14 +312,22 @@ fileprivate struct ConversationGlassRow: View {
     }
 }
 
-// MARK: - Liquid Glass Direct Chat Screen
+// MARK: - Indigo Liquid Direct Chat Screen
 struct DirectChatScreen: View {
     let user: User
     let displayName: String
 
     var body: some View {
         ZStack {
-            RentyLiquidBackground()
+            LinearGradient(
+                colors: [
+                    Color(red: 0.30, green: 0.27, blue: 0.88),
+                    Color(red: 0.41, green: 0.25, blue: 0.87)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
 
             DirectChatView(user: user, resolvedName: displayName)
                 .ignoresSafeArea(.container, edges: .bottom)
