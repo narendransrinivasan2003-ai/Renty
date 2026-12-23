@@ -192,8 +192,8 @@ struct DirectChatView: UIViewControllerRepresentable {
         let chatVC = CometChatMessages()
         chatVC.set(user: user)
         chatVC.set(messagesStyle: MessagesStyle().set(background: .clear))
-        chatVC.set(messageHeaderConfiguration: MessageHeaderConfiguration().set(style: headerStyle))
-        chatVC.set(messageComposerConfiguration: MessageComposerConfiguration().set(style: composerStyle))
+        chatVC.set(messageHeaderConfiguration: MessageHeaderConfiguration().set(messageHeaderStyle: headerStyle))
+        chatVC.set(messageComposerConfiguration: MessageComposerConfiguration().set(messageComposerStyle: composerStyle))
         chatVC.view.backgroundColor = .clear
         return chatVC
     }
