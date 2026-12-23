@@ -180,7 +180,6 @@ struct DirectChatView: UIViewControllerRepresentable {
         }
         let chatVC = CometChatMessages()
         chatVC.set(user: user)
-        chatVC.hide(messageHeader: true)
         chatVC.set(messagesStyle: MessagesStyle().set(background: .clear))
         chatVC.view.backgroundColor = .clear
         return chatVC

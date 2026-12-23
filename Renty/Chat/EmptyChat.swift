@@ -265,80 +265,16 @@ struct DirectChatScreen: View {
     let user: User
     let displayName: String
 
-    @Environment(\.dismiss) private var dismiss
-
-    private var initials: String {
-        let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let parts = name.split(separator: " ")
-        if parts.count >= 2, let f = parts[0].first, let s = parts[1].first {
-            return "\(f)\(s)".uppercased()
-        }
-        return String(name.prefix(2)).uppercased()
-    }
-
     var body: some View {
         ZStack {
             RentyLiquidBackground()
 
-            VStack(spacing: 12) {
-                // Liquid Glass Header
-                HStack(spacing: 12) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.headline)
-                            .foregroundColor(RentyPalette.inkPrimary)
-                            .padding(10)
-                            .liquidGlassPill(fillOpacity: 0.85)
-                    }
-
-                    ZStack(alignment: .bottomTrailing) {
-                        Circle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [RentyPalette.accentStart, RentyPalette.accentEnd],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .frame(width: 42, height: 42)
-                            .overlay(
-                                Text(initials)
-                                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white)
-                            )
-
-                        if user.status == .online {
-                            Circle()
-                                .fill(Color.green)
-                                .frame(width: 12, height: 12)
-                                .overlay(Circle().stroke(Color.white, lineWidth: 2))
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(displayName)
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
-                            .foregroundColor(RentyPalette.inkPrimary)
-                            .lineLimit(1)
-                        Text(user.status == .online ? "Online" : "Offline")
-                            .font(.caption)
-                            .foregroundColor(user.status == .online ? .green : RentyPalette.inkSecondary)
-                    }
-
-                    Spacer()
-                }
-                .padding(.horizontal, 16)
+            DirectChatView(user: user, resolvedName: displayName)
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .liquidGlassCard(cornerRadius: 24, fillOpacity: 0.90)
+                .padding(.horizontal, 12)
                 .padding(.top, 8)
-
-                // Frosted Glass Messages Container
-                DirectChatView(user: user, resolvedName: displayName)
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .liquidGlassCard(cornerRadius: 24, fillOpacity: 0.85)
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 10)
-            }
+                .padding(.bottom, 10)
         }
         .navigationBarHidden(true)
     }
