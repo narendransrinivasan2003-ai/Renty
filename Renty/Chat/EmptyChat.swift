@@ -312,22 +312,14 @@ fileprivate struct ConversationGlassRow: View {
     }
 }
 
-// MARK: - Indigo Liquid Direct Chat Screen
+// MARK: - Airy Liquid Glass Direct Chat Screen
 struct DirectChatScreen: View {
     let user: User
     let displayName: String
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [
-                    Color(red: 0.30, green: 0.27, blue: 0.88),
-                    Color(red: 0.41, green: 0.25, blue: 0.87)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            RentyLiquidBackground()
 
             DirectChatView(user: user, resolvedName: displayName)
                 .ignoresSafeArea(.container, edges: .bottom)

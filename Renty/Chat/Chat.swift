@@ -180,12 +180,10 @@ struct DirectChatView: UIViewControllerRepresentable {
         }
         let indigo = UIColor(red: 0.31, green: 0.27, blue: 0.90, alpha: 1.0)
         let headerStyle = MessageHeaderStyle()
-            .set(backIconTint: .white)
-            .set(detailIconTint: .white)
-            .set(subtitleTextColor: UIColor.white.withAlphaComponent(0.85))
-            .set(subtitleTextColorForOffline: UIColor.white.withAlphaComponent(0.65))
+            .set(backIconTint: indigo)
+            .set(detailIconTint: indigo)
             .set(onlineStatusColor: .systemGreen)
-            .set(background: .clear)
+            .set(background: UIColor.white.withAlphaComponent(0.85))
 
         let composerStyle = MessageComposerStyle()
             .set(inputBackground: .white)
@@ -195,7 +193,7 @@ struct DirectChatView: UIViewControllerRepresentable {
             .set(attachmentIconTint: indigo)
             .set(sendIconTint: indigo)
             .set(dividerTint: .clear)
-            .set(background: .clear)
+            .set(background: UIColor.white.withAlphaComponent(0.85))
 
         let chatVC = CometChatMessages()
         chatVC.set(user: user)
