@@ -322,7 +322,7 @@ struct DirectChatScreen: View {
             RentyLiquidBackground()
 
             DirectChatView(user: user, resolvedName: displayName)
-                .ignoresSafeArea(.container, edges: .bottom)
+                .ignoresSafeArea()
         }
         .navigationBarHidden(true)
         .toolbar(.hidden, for: .tabBar)
