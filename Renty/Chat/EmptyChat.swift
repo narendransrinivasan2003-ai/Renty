@@ -270,13 +270,10 @@ struct DirectChatScreen: View {
             RentyLiquidBackground()
 
             DirectChatView(user: user, resolvedName: displayName)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .liquidGlassCard(cornerRadius: 24, fillOpacity: 0.90)
-                .padding(.horizontal, 12)
-                .padding(.top, 8)
-                .padding(.bottom, 10)
+                .ignoresSafeArea(.container, edges: .bottom)
         }
         .navigationBarHidden(true)
+        .toolbar(.hidden, for: .tabBar)
     }
 }
 

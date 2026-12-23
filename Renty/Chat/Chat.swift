@@ -178,9 +178,22 @@ struct DirectChatView: UIViewControllerRepresentable {
         } else if let raw = user.name, raw.contains("@") {
             user.name = (raw.components(separatedBy: "@").first ?? raw).capitalized
         }
+        let indigo = UIColor(red: 0.31, green: 0.27, blue: 0.90, alpha: 1.0)
+        let headerStyle = MessageHeaderStyle()
+            .set(backIconTint: indigo)
+            .set(detailIconTint: indigo)
+            .set(background: UIColor.white.withAlphaComponent(0.78))
+
+        let composerStyle = MessageComposerStyle()
+            .set(inputBackground: UIColor.white.withAlphaComponent(0.92))
+            .set(attachmentIconTint: indigo)
+            .set(background: UIColor.white.withAlphaComponent(0.78))
+
         let chatVC = CometChatMessages()
         chatVC.set(user: user)
         chatVC.set(messagesStyle: MessagesStyle().set(background: .clear))
+        chatVC.set(messageHeaderConfiguration: MessageHeaderConfiguration().set(style: headerStyle))
+        chatVC.set(messageComposerConfiguration: MessageComposerConfiguration().set(style: composerStyle))
         chatVC.view.backgroundColor = .clear
         return chatVC
     }
