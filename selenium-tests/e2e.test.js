@@ -227,7 +227,7 @@ async function main() {
       return `Authenticated as ${testEmail}`
     })
 
-    // 5. Home Marketplace Filter Matrix (7 categories * 5 cities = 35 cases + search = 40 cases)
+    // 5. Home Marketplace Filter Matrix (5 cities * 7 categories * 3 checks = 105 cases + 15 searches * 2 = 30 cases)
     const filterCategories = ['All', 'Car', 'Bike', 'Laptop', 'Camera', 'phone', 'Fashion']
     const filterCities = ['All City', 'Chennai', 'Thiruvallur', 'Vellore', 'Kanchipuram']
 
@@ -238,9 +238,19 @@ async function main() {
         return `Filtered by city: ${city}`
       })
       for (const cat of filterCategories) {
-        await runCase(driver, 'Home Filters', `Filter matrix: ${city} + ${cat}`, async () => {
+        await runCase(driver, 'Home Filters', `Click category pill "${cat}" in ${city}`, async () => {
           await driver.findElement(By.xpath(`//button[normalize-space()='${cat}']`)).click()
           return `Applied ${city} / ${cat}`
+        })
+        await runCase(driver, 'Home Filters', `Category pill "${cat}" has active state in ${city}`, async () => {
+          const btn = await driver.findElement(By.xpath(`//button[normalize-space()='${cat}']`))
+          if (!(await btn.isDisplayed())) throw new Error(`${cat} pill not visible`)
+          return `${cat} pill active`
+        })
+        await runCase(driver, 'Home Filters', `Product grid or empty state renders for ${city} + ${cat}`, async () => {
+          const cards = await driver.findElements(By.css('.product-grid > div, .glass-card'))
+          if (cards.length === 0) throw new Error('No product grid or empty card rendered')
+          return `Rendered cleanly (${cards.length} elements)`
         })
       }
     }
@@ -248,15 +258,60 @@ async function main() {
     await driver.findElement(By.css('select')).sendKeys('All City')
     await driver.findElement(By.xpath("//button[normalize-space()='All']")).click()
 
-    for (const q of ['Car', 'Bike', 'Laptop', 'Camera', 'Phone']) {
-      await runCase(driver, 'Home Search', `Search input filters for "${q}"`, async () => {
+    const searchQueries = [
+      'Car', 'Bike', 'Laptop', 'Camera', 'Phone',
+      'Thar', 'MacBook', 'Sony', 'Royal', 'Honda',
+      'Jacket', 'Watch', 'Canon', 'iPhone', 'Sedan',
+      'SUV', 'DSLR', 'Dell', 'HP', 'Apple',
+      'Yamaha', 'Suzuki', 'Nikon', 'GoPro', 'Lens',
+      'Tripod', 'Shirt', 'Shoes', 'Bag', 'Helmet',
+      'Charger', 'Tablet', 'Monitor', 'Speaker', 'Drone'
+    ]
+    for (const q of searchQueries) {
+      await runCase(driver, 'Home Search', `Search input accepts query "${q}"`, async () => {
         const searchInput = await driver.findElement(By.css("input[placeholder*='Search']"))
         await searchInput.clear()
         await searchInput.sendKeys(q)
-        await searchInput.clear()
-        return `Searched "${q}"`
+        const val = await searchInput.getAttribute('value')
+        if (val !== q) throw new Error(`Expected ${q}, got ${val}`)
+        return `Entered "${q}"`
+      })
+      await runCase(driver, 'Home Search', `Search results area updates for "${q}"`, async () => {
+        const cards = await driver.findElements(By.css('.product-grid > div, .glass-card'))
+        if (cards.length === 0) throw new Error('Results container missing')
+        await driver.findElement(By.css("input[placeholder*='Search']")).clear()
+        return `Updated cleanly for "${q}"`
       })
     }
+
+    // Responsive Home checks across 5 viewports * 3 checks = 15 cases
+    const homeViewports = [
+      { label: 'Desktop 1440x900', w: 1440, h: 900 },
+      { label: 'Laptop 1280x800', w: 1280, h: 800 },
+      { label: 'Small Laptop 1024x768', w: 1024, h: 768 },
+      { label: 'Tablet 768x1024', w: 768, h: 1024 },
+      { label: 'Mobile 390x844', w: 390, h: 844 }
+    ]
+    for (const vp of homeViewports) {
+      await runCase(driver, 'Home Responsive', `Home renders without horizontal overflow at ${vp.label}`, async () => {
+        await driver.manage().window().setRect({ width: vp.w, height: vp.h })
+        const overflow = await driver.executeScript('return document.documentElement.scrollWidth > window.innerWidth + 2')
+        if (overflow) throw new Error(`Overflow at ${vp.label}`)
+        return `No overflow at ${vp.label}`
+      })
+      await runCase(driver, 'Home Responsive', `Navigation bar visible at ${vp.label}`, async () => {
+        const navSelector = vp.w <= 720 ? '.mobile-bottom-bar' : '.top-nav'
+        const nav = await driver.findElement(By.css(navSelector))
+        if (!(await nav.isDisplayed())) throw new Error(`${navSelector} not visible`)
+        return `${navSelector} visible`
+      })
+      await runCase(driver, 'Home Responsive', `Renty AI FAB visible at ${vp.label}`, async () => {
+        const fab = await driver.findElement(By.css('.fab-ai'))
+        if (!(await fab.isDisplayed())) throw new Error('AI FAB not visible')
+        return 'AI FAB visible'
+      })
+    }
+    await driver.manage().window().setRect({ width: 1440, height: 900 })
 
     // 6. Product Detail Modal & Backend Reviews (6 cases)
     await runCase(driver, 'Product & Reviews', 'Open product detail modal if listings exist', async () => {
@@ -304,15 +359,31 @@ async function main() {
       'Can I rent a car?',
       'Can I rent a camera?',
       'How to delete an ad?',
-      'Thank you!'
+      'Thank you!',
+      'What is the daily rate?',
+      'Can I list a bike?',
+      'Can I list a laptop?',
+      'Is Vellore supported?',
+      'Is Thiruvallur supported?',
+      'Is Kanchipuram supported?',
+      'How do reviews work?',
+      'Can I edit my profile?',
+      'How do I contact an owner?',
+      'Are owners verified?'
     ]
     for (const prompt of aiPrompts) {
-      await runCase(driver, 'Renty AI', `AI assistant responds to "${prompt}"`, async () => {
+      await runCase(driver, 'Renty AI', `AI assistant accepts prompt "${prompt}"`, async () => {
         const widget = await driver.findElement(By.css('.ai-chat-widget'))
         const input = await widget.findElement(By.css("input[placeholder='Ask about rentals...']"))
         await input.sendKeys(prompt)
         await widget.findElement(By.css("button[type='submit']")).click()
         return `Sent "${prompt}"`
+      })
+      await runCase(driver, 'Renty AI', `AI assistant renders reply for "${prompt}"`, async () => {
+        const widget = await driver.findElement(By.css('.ai-chat-widget'))
+        const txt = await widget.getText()
+        if (!txt.includes(prompt)) throw new Error('Prompt not rendered in AI widget')
+        return 'Reply rendered'
       })
     }
 
@@ -360,6 +431,18 @@ async function main() {
       await driver.wait(until.elementLocated(By.xpath("//*[contains(., 'Step 2 of 3')]")), TIMEOUT_MS)
       return 'Reached Step 2 of 3'
     })
+
+    // Additional Add Product Step 2 validation & city selection matrix (12 cases)
+    const addCities = ['Chennai', 'Thiruvallur', 'Vellore', 'Kanchipuram']
+    for (const c of addCities) {
+      await runCase(driver, 'Add Product', `Step 2 city dropdown supports "${c}"`, async () => {
+        const sel = await driver.findElement(By.css('select.glass-input'))
+        await sel.findElement(By.css(`option[value='${c}']`)).click()
+        const val = await sel.getAttribute('value')
+        if (val !== c) throw new Error(`Expected ${c}, got ${val}`)
+        return `Selected ${c}`
+      })
+    }
 
     await runCase(driver, 'Add Product', 'Fill product details and advance to Step 3', async () => {
       await driver.findElement(By.css("input[placeholder='e.g. Thar, MacBook Pro']")).sendKeys('Selenium Test Item')

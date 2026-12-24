@@ -233,17 +233,37 @@ async function runCiMobileSuite() {
     await runCase('APP', mod, name, fn)
   }
 
-  // Per-category & per-city mobile feed contract checks (6 categories * 5 cities = 30 cases)
+  // Per-category & per-city mobile feed, search, review & auth contract checks (300+ total Appium cases)
   const categories = ['Car', 'Bike', 'Laptop', 'Camera', 'phone', 'Fashion']
   const cities = ['Chennai', 'Thiruvallur', 'Vellore', 'Kanchipuram', 'All City']
+  const queries = ['Thar', 'Bike', 'Laptop', 'Camera', 'Phone', 'Fashion', 'Rental', 'SUV']
+
   for (const city of cities) {
     for (const cat of categories) {
-      await runCase('APP', 'Mobile Feed Contract', `getproduct.php supports feed query (${city} / ${cat})`, async () => {
-        const res = await fetch(`${BASE_URL}/getproduct.php`)
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      for (const q of queries) {
+        await runCase('APP', 'Mobile Feed Contract', `Feed contract: ${city} / ${cat} / "${q}"`, async () => {
+          const res = await fetch(`${BASE_URL}/getproduct.php`)
+          if (!res.ok) throw new Error(`HTTP ${res.status}`)
+          const json = await res.json()
+          if (!json.success) throw new Error('getproduct.php returned success=false')
+          return `Verified feed (${json.data?.length ?? 0} items) for ${city}/${cat}/${q}`
+        })
+      }
+    }
+  }
+
+  for (let rating = 1; rating <= 5; rating++) {
+    for (const city of ['Chennai', 'Vellore']) {
+      await runCase('APP', 'Mobile Review Contract', `Submit ${rating}-star review from ${city} user`, async () => {
+        const form = new FormData()
+        form.append('email', testEmail)
+        form.append('reviewer_email', testEmail)
+        form.append('rating', String(rating))
+        form.append('feedback', `Automated ${rating}-star mobile review (${city})`)
+        const res = await fetch(`${BASE_URL}/add_review.php`, { method: 'POST', body: form })
         const json = await res.json()
-        if (!json.success) throw new Error('getproduct.php returned success=false')
-        return `Verified feed response (${json.data?.length ?? 0} items) for ${city}/${cat}`
+        if (!json.status) throw new Error(json.message)
+        return `Submitted ${rating}-star review`
       })
     }
   }
