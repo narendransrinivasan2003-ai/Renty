@@ -8,7 +8,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/backend': {
-        target: 'http://localhost',
+        target: process.env.VITE_BACKEND_PROXY || 'http://localhost',
         changeOrigin: true
       }
     }

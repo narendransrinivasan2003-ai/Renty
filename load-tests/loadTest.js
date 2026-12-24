@@ -47,7 +47,7 @@ function summarize(latencies, okCount, failCount, elapsedSec) {
   }
 }
 
-async function runVirtualUser(vuId, endTimeMs, statsByEndpoint) {
+async function runVirtualUser(vuId, endTimeMs, statsByEndpoint, vuStats) {
   let step = vuId
   while (Date.now() < endTimeMs) {
     const ep = ENDPOINTS[step % ENDPOINTS.length]
@@ -62,20 +62,66 @@ async function runVirtualUser(vuId, endTimeMs, statsByEndpoint) {
       await res.arrayBuffer()
       const dt = performance.now() - t0
       bucket.latencies.push(dt)
+      vuStats[vuId].latencies.push(dt)
       if (res.ok) {
         bucket.ok += 1
+        vuStats[vuId].ok += 1
       } else {
         bucket.fail += 1
+        vuStats[vuId].fail += 1
       }
     } catch {
       const dt = performance.now() - t0
       bucket.latencies.push(dt)
       bucket.fail += 1
+      vuStats[vuId].latencies.push(dt)
+      vuStats[vuId].fail += 1
     }
   }
 }
 
-async function writeExcelReport({ overall, byEndpoint, startedAt, finishedAt, elapsedSec }) {
+function buildLoadTestCases(overall, byEndpoint, vuStats, elapsedSec) {
+  const cases = []
+  let idx = 1
+  const addCase = (module, name, passed, durationMs, details) => {
+    cases.push({
+      id: `LOAD-${String(idx++).padStart(3, '0')}`,
+      module,
+      name,
+      status: passed ? 'PASS' : 'FAIL',
+      durationMs: Math.round(durationMs),
+      details,
+      timestamp: new Date().toISOString()
+    })
+  }
+
+  addCase('Overall SLA', 'Minimum throughput >= 50 req/sec', overall.rps >= 50, overall.avgMs, `Measured ${overall.rps} req/sec`)
+  addCase('Overall SLA', 'Error rate <= 1%', overall.errorRate <= 1, overall.avgMs, `Error rate ${overall.errorRate}%`)
+  addCase('Overall SLA', 'Average response time <= 500ms', overall.avgMs <= 500, overall.avgMs, `Avg ${overall.avgMs}ms`)
+  addCase('Overall SLA', '95th percentile latency <= 1500ms', overall.p95Ms <= 1500, overall.p95Ms, `p95 ${overall.p95Ms}ms`)
+  addCase('Overall SLA', 'Minimum response time recorded', overall.total > 0, overall.minMs, `Min ${overall.minMs}ms`)
+
+  for (const ep of byEndpoint) {
+    addCase('Endpoint SLA', `${ep.name} error rate <= 1%`, ep.errorRate <= 1, ep.avgMs, `${ep.okCount}/${ep.total} OK (${ep.errorRate}% err)`)
+    addCase('Endpoint SLA', `${ep.name} avg latency <= 500ms`, ep.avgMs <= 500, ep.avgMs, `Avg ${ep.avgMs}ms, RPS ${ep.rps}`)
+  }
+
+  // 100 Virtual User stability checks (1 per VU)
+  vuStats.forEach((vu, i) => {
+    const vuSummary = summarize(vu.latencies, vu.ok, vu.fail, elapsedSec)
+    addCase(
+      'Virtual Users',
+      `Virtual User #${i + 1} completed requests with <= 1% errors`,
+      vuSummary.total > 0 && vuSummary.errorRate <= 1,
+      vuSummary.avgMs,
+      `Requests: ${vuSummary.total}, Avg: ${vuSummary.avgMs}ms, Max: ${vuSummary.maxMs}ms, Errors: ${vuSummary.failCount}`
+    )
+  })
+
+  return cases
+}
+
+async function writeExcelReport({ overall, byEndpoint, testCases, startedAt, finishedAt, elapsedSec }) {
   const reportsDir = path.join(__dirname, 'reports')
   fs.mkdirSync(reportsDir, { recursive: true })
   const reportPath = path.join(reportsDir, 'renty-load-test-report.xlsx')
@@ -86,8 +132,8 @@ async function writeExcelReport({ overall, byEndpoint, startedAt, finishedAt, el
 
   const summarySheet = workbook.addWorksheet('Summary', { views: [{ showGridLines: true }] })
   summarySheet.columns = [
-    { header: 'Metric', key: 'metric', width: 30 },
-    { header: 'Value', key: 'value', width: 40 }
+    { header: 'Metric', key: 'metric', width: 32 },
+    { header: 'Value', key: 'value', width: 42 }
   ]
 
   const title = summarySheet.getRow(1)
@@ -98,6 +144,7 @@ async function writeExcelReport({ overall, byEndpoint, startedAt, finishedAt, el
   title.alignment = { vertical: 'middle', indent: 1 }
   title.height = 32
 
+  const passedCases = testCases.filter((c) => c.status === 'PASS').length
   const rows = [
     ['Base URL', BASE_URL],
     ['Virtual Users (Concurrent)', VUS],
@@ -113,7 +160,8 @@ async function writeExcelReport({ overall, byEndpoint, startedAt, finishedAt, el
     ['Average Response Time', `${overall.avgMs} ms`],
     ['Min Response Time (Fastest)', `${overall.minMs} ms`],
     ['Max Response Time (Slowest)', `${overall.maxMs} ms`],
-    ['95th Percentile (p95)', `${overall.p95Ms} ms`]
+    ['95th Percentile (p95)', `${overall.p95Ms} ms`],
+    ['SLA & VU Test Cases Passed', `${passedCases} / ${testCases.length}`]
   ]
 
   rows.forEach(([metric, value], idx) => {
@@ -155,6 +203,38 @@ async function writeExcelReport({ overall, byEndpoint, startedAt, finishedAt, el
     row.height = 22
   }
 
+  const casesSheet = workbook.addWorksheet('Test Results', {
+    views: [{ state: 'frozen', ySplit: 1 }]
+  })
+  casesSheet.columns = [
+    { header: 'Test ID', key: 'id', width: 14 },
+    { header: 'Module', key: 'module', width: 18 },
+    { header: 'Test Case', key: 'name', width: 46 },
+    { header: 'Status', key: 'status', width: 12 },
+    { header: 'Avg Latency (ms)', key: 'durationMs', width: 16 },
+    { header: 'Details', key: 'details', width: 48 },
+    { header: 'Timestamp', key: 'timestamp', width: 24 }
+  ]
+
+  const caseHeader = casesSheet.getRow(1)
+  caseHeader.font = { bold: true, color: { argb: 'FFFFFFFF' } }
+  caseHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } }
+  caseHeader.height = 26
+
+  for (const tc of testCases) {
+    const row = casesSheet.addRow(tc)
+    row.height = 20
+    const statusCell = row.getCell('status')
+    statusCell.alignment = { vertical: 'middle', horizontal: 'center' }
+    if (tc.status === 'PASS') {
+      statusCell.font = { bold: true, color: { argb: 'FF15803D' } }
+      statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } }
+    } else {
+      statusCell.font = { bold: true, color: { argb: 'FFDC2626' } }
+      statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } }
+    }
+  }
+
   await workbook.xlsx.writeFile(reportPath)
   return reportPath
 }
@@ -166,12 +246,13 @@ async function main() {
   for (const ep of ENDPOINTS) {
     statsByEndpoint.set(ep.name, { latencies: [], ok: 0, fail: 0 })
   }
+  const vuStats = Array.from({ length: VUS }, () => ({ latencies: [], ok: 0, fail: 0 }))
 
   const startedAt = new Date()
   const endTimeMs = Date.now() + DURATION_SEC * 1000
 
   await Promise.all(
-    Array.from({ length: VUS }, (_, i) => runVirtualUser(i, endTimeMs, statsByEndpoint))
+    Array.from({ length: VUS }, (_, i) => runVirtualUser(i, endTimeMs, statsByEndpoint, vuStats))
   )
 
   const finishedAt = new Date()
@@ -190,14 +271,20 @@ async function main() {
   }
 
   const overall = summarize(allLatencies, totalOk, totalFail, elapsedSec)
+  const testCases = buildLoadTestCases(overall, byEndpoint, vuStats, elapsedSec)
 
   console.log('=== Load Test Results ===')
   console.log(`Requests per second (RPS): ${overall.rps} req/sec`)
   console.log(`Total Requests:            ${overall.total} (OK: ${overall.okCount}, Failed: ${overall.failCount})`)
   console.log(`Response Time -> Avg: ${overall.avgMs}ms | Min: ${overall.minMs}ms | Max: ${overall.maxMs}ms | p95: ${overall.p95Ms}ms`)
+  console.log(`SLA & VU Test Cases:       ${testCases.filter((c) => c.status === 'PASS').length}/${testCases.length} passed`)
 
-  const reportPath = await writeExcelReport({ overall, byEndpoint, startedAt, finishedAt, elapsedSec })
+  const reportPath = await writeExcelReport({ overall, byEndpoint, testCases, startedAt, finishedAt, elapsedSec })
   console.log(`\n📊 Excel load test report generated: ${reportPath}`)
+
+  if (testCases.some((c) => c.status === 'FAIL')) {
+    process.exitCode = 1
+  }
 }
 
 main().catch((err) => {

@@ -1,0 +1,63 @@
+name: Renty QA Reports (Selenium + Appium + Load Testing)
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  qa-suite:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies (Web, Selenium, Appium, Load Tests)
+        run: |
+          npm --prefix web ci
+          npm --prefix selenium-tests ci
+          npm --prefix appium-tests ci
+          npm --prefix load-tests ci
+
+      - name: Start CI Test Backend & Web App
+        run: |
+          CI_BACKEND_PORT=8080 node load-tests/ci-backend.mjs > /tmp/ci-backend.log 2>&1 &
+          VITE_BACKEND_PROXY=http://127.0.0.1:8080 npm --prefix web run dev -- --port 5173 > /tmp/vite.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5173 >/dev/null && curl -sf http://127.0.0.1:8080/backend/getproduct.php >/dev/null; then
+              echo "Backend & Web ready"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Run Selenium E2E Suite (125+ Test Cases -> Excel)
+        run: APP_URL=http://127.0.0.1:5173 HEADLESS=true npm --prefix selenium-tests test
+
+      - name: Run Appium Mobile Verification Suite (100+ Test Cases -> Excel)
+        run: CI_MODE=true PLATFORM=android BASE_URL=http://127.0.0.1:8080/backend npm --prefix appium-tests test
+
+      - name: Run Baseline Load Test (100 VUs x 60s -> Excel)
+        run: VUS=100 DURATION_SEC=60 BASE_URL=http://127.0.0.1:8080/backend npm --prefix load-tests test
+
+      - name: Collect All 3 Excel Reports
+        if: always()
+        run: |
+          mkdir -p qa-excel-reports
+          cp selenium-tests/reports/*.xlsx qa-excel-reports/ || true
+          cp appium-tests/reports/*.xlsx qa-excel-reports/ || true
+          cp load-tests/reports/*.xlsx qa-excel-reports/ || true
+          ls -lh qa-excel-reports/
+
+      - name: Upload All 3 Excel Reports as Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renty-all-qa-excel-reports
+          path: qa-excel-reports/*.xlsx
+          retention-days: 30
