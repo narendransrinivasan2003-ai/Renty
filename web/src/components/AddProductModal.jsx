@@ -3,12 +3,12 @@ import { Check, CheckCircle2, ChevronLeft, Upload } from 'lucide-react'
 import { addProduct } from '../api'
 
 const FLOW_CATEGORIES = [
-  { title: 'Car', label: 'Car', subtitle: 'Comfort & Power', img: '/assets/cat-car-real.png' },
-  { title: 'phone', label: 'Phone', subtitle: 'Latest Models', img: '/assets/cat-phone-real.png' },
-  { title: 'Bike', label: 'Bike', subtitle: 'Fast & Fun', img: '/assets/cat-bike-real.png' },
-  { title: 'Camera', label: 'Camera', subtitle: 'Photography Gear', img: '/assets/cat-camera-real.png' },
-  { title: 'Laptop', label: 'Laptop', subtitle: 'Work & Play', img: '/assets/cat-laptop-real.png' },
-  { title: 'Fashion', label: 'Fashion', subtitle: 'Trendy Items', img: '/assets/cat-fashion-real.png' }
+  { title: 'Car', label: 'Car', subtitle: 'Comfort & Power', img: 'assets/cat-car-real.png' },
+  { title: 'phone', label: 'Phone', subtitle: 'Latest Models', img: 'assets/cat-phone-real.png' },
+  { title: 'Bike', label: 'Bike', subtitle: 'Fast & Fun', img: 'assets/cat-bike-real.png' },
+  { title: 'Camera', label: 'Camera', subtitle: 'Photography Gear', img: 'assets/cat-camera-real.png' },
+  { title: 'Laptop', label: 'Laptop', subtitle: 'Work & Play', img: 'assets/cat-laptop-real.png' },
+  { title: 'Fashion', label: 'Fashion', subtitle: 'Trendy Items', img: 'assets/cat-fashion-real.png' }
 ]
 
 export function AddProductView({ userEmail, onPublished, onViewMyAds }) {

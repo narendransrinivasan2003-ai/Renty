@@ -19,12 +19,12 @@ import {
 import { loginUser, signupUser } from '../api'
 
 const LANDING_CATEGORIES = [
-  { label: 'Cars', sub: 'Sedans & SUVs', img: '/assets/cat-car-real.png' },
-  { label: 'Bikes', sub: 'City & Touring', img: '/assets/cat-bike-real.png' },
-  { label: 'Laptops', sub: 'Work & Creative', img: '/assets/cat-laptop-real.png' },
-  { label: 'Cameras', sub: 'DSLR & Lenses', img: '/assets/cat-camera-real.png' },
-  { label: 'Phones', sub: 'Flagship Gear', img: '/assets/cat-phone-real.png' },
-  { label: 'Fashion', sub: 'Event & Daily', img: '/assets/cat-fashion-real.png' }
+  { label: 'Cars', sub: 'Sedans & SUVs', img: 'assets/cat-car-real.png' },
+  { label: 'Bikes', sub: 'City & Touring', img: 'assets/cat-bike-real.png' },
+  { label: 'Laptops', sub: 'Work & Creative', img: 'assets/cat-laptop-real.png' },
+  { label: 'Cameras', sub: 'DSLR & Lenses', img: 'assets/cat-camera-real.png' },
+  { label: 'Phones', sub: 'Flagship Gear', img: 'assets/cat-phone-real.png' },
+  { label: 'Fashion', sub: 'Event & Daily', img: 'assets/cat-fashion-real.png' }
 ]
 
 const LANDING_STEPS = [
@@ -148,7 +148,7 @@ export function AuthViews({ onLoginSuccess }) {
         }}
       >
         <div className="splash-circle">
-          <img src="/assets/logo.png" alt="Renty logo" className="splash-logo" />
+          <img src="assets/logo.png" alt="Renty logo" className="splash-logo" />
         </div>
         <h1 className="splash-title">Renty</h1>
         <p className="splash-subtitle">Smart Product Rentals</p>
@@ -163,7 +163,7 @@ export function AuthViews({ onLoginSuccess }) {
           <header className="glass-pill landing-nav">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <img
-                src="/assets/logo.png"
+                src="assets/logo.png"
                 alt="Renty"
                 style={{ width: 38, height: 38, borderRadius: '50%', objectFit: 'cover' }}
               />
@@ -234,7 +234,7 @@ export function AuthViews({ onLoginSuccess }) {
             </div>
 
             <div className="landing-visual">
-              <img src="/assets/get-start.png" alt="" className="hero-bg-img" />
+              <img src="assets/get-start.png" alt="" className="hero-bg-img" />
               <div className="landing-visual-card">
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                   <span style={{ fontWeight: 800, fontSize: 16 }}>Welcome to Renty</span>
@@ -322,7 +322,7 @@ export function AuthViews({ onLoginSuccess }) {
     <div className="auth-split-wrapper">
       <div className="auth-split-card">
         <div className="auth-brand-panel">
-          <img src="/assets/get-start.png" alt="" className="hero-bg-img" />
+          <img src="assets/get-start.png" alt="" className="hero-bg-img" />
           <button
             type="button"
             onClick={() => switchMode('welcome')}
@@ -348,7 +348,7 @@ export function AuthViews({ onLoginSuccess }) {
 
           <div>
             <img
-              src="/assets/logo.png"
+              src="assets/logo.png"
               alt="Renty"
               style={{
                 width: 68,

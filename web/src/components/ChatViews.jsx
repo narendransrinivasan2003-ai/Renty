@@ -43,8 +43,8 @@ export function ChatsView({
   const getAvatarSrc = (chat) =>
     chat?.avatar ||
     ((chat?.gender || '').trim().toLowerCase() === 'female'
-      ? '/assets/avatar_female.png'
-      : '/assets/avatar_male.png')
+      ? 'assets/avatar_female.png'
+      : 'assets/avatar_male.png')
   const todayLabel = new Date().toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',

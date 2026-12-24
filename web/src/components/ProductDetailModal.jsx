@@ -204,8 +204,8 @@ export function ProductDetailModal({ item, onClose, onChatWithOwner }) {
               {reviews.map((r) => {
                 const reviewerAvatar =
                   (r.gender || '').trim().toLowerCase() === 'female'
-                    ? '/assets/avatar_female.png'
-                    : '/assets/avatar_male.png'
+                    ? 'assets/avatar_female.png'
+                    : 'assets/avatar_male.png'
                 return (
                   <div key={r.id} className="glass-card" style={{ minWidth: 250, padding: 14, flexShrink: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>

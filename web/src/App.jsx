@@ -200,8 +200,8 @@ export default function App() {
 
   const avatarSrc =
     (user?.gender || '').trim().toLowerCase() === 'female'
-      ? '/assets/avatar_female.png'
-      : '/assets/avatar_male.png'
+      ? 'assets/avatar_female.png'
+      : 'assets/avatar_male.png'
 
   if (!user) {
     return (
@@ -229,7 +229,7 @@ export default function App() {
         <header className="glass-card top-nav">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }} onClick={() => setTab('home')}>
             <img
-              src="/assets/logo.png"
+              src="assets/logo.png"
               alt="Renty"
               style={{ width: 42, height: 42, borderRadius: '50%', objectFit: 'cover', border: '2px solid #fff' }}
             />
