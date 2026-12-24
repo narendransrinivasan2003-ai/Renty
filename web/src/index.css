@@ -474,6 +474,43 @@ body {
   margin-bottom: 52px;
 }
 
+.landing-cat-card {
+  padding: 14px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--ink-primary);
+  font-weight: 700;
+  font-size: 14px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.landing-cat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(79, 70, 229, 0.14);
+}
+
+.landing-cat-img-wrap {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: rgba(242, 245, 252, 0.9);
+  border: 1px solid rgba(210, 218, 238, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+}
+
+.landing-cat-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .auth-split-wrapper {
   min-height: 100vh;
   display: flex;

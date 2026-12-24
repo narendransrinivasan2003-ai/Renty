@@ -2,22 +2,16 @@ import React, { useEffect, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
-  Bike,
-  Camera,
-  Car,
   Check,
   ChevronDown,
   Eye,
   EyeOff,
-  Laptop,
   Lock,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
   ShieldCheck,
-  Shirt,
-  Smartphone,
   Sparkles,
   User,
   Users
@@ -25,12 +19,12 @@ import {
 import { loginUser, signupUser } from '../api'
 
 const LANDING_CATEGORIES = [
-  { label: 'Cars', icon: Car },
-  { label: 'Bikes', icon: Bike },
-  { label: 'Laptops', icon: Laptop },
-  { label: 'Cameras', icon: Camera },
-  { label: 'Phones', icon: Smartphone },
-  { label: 'Fashion', icon: Shirt }
+  { label: 'Cars', img: '/assets/cat-car.png' },
+  { label: 'Bikes', img: '/assets/cat-bike.png' },
+  { label: 'Laptops', img: '/assets/cat-laptop.png' },
+  { label: 'Cameras', img: '/assets/cat-camera.png' },
+  { label: 'Phones', img: '/assets/cat-phone.png' },
+  { label: 'Fashion', img: '/assets/cat-fashion.png' }
 ]
 
 const LANDING_STEPS = [
@@ -267,39 +261,17 @@ export function AuthViews({ onLoginSuccess }) {
           <section id="categories" style={{ marginBottom: 16 }}>
             <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 16 }}>Popular Categories</h2>
             <div className="landing-cat-grid">
-              {LANDING_CATEGORIES.map(({ label, icon: Icon }) => (
+              {LANDING_CATEGORIES.map(({ label, img }) => (
                 <button
                   key={label}
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="glass-card"
-                  style={{
-                    padding: '18px 12px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 10,
-                    cursor: 'pointer',
-                    color: 'var(--ink-primary)',
-                    fontWeight: 700,
-                    fontSize: 14
-                  }}
+                  className="glass-card landing-cat-card"
                 >
-                  <span
-                    style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: 14,
-                      background: 'var(--accent-soft)',
-                      color: 'var(--accent-start)',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <Icon size={20} />
-                  </span>
-                  {label}
+                  <div className="landing-cat-img-wrap">
+                    <img src={img} alt={label} className="landing-cat-img" />
+                  </div>
+                  <span>{label}</span>
                 </button>
               ))}
             </div>
