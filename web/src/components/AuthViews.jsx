@@ -6,6 +6,7 @@ import {
   Camera,
   Car,
   Check,
+  ChevronDown,
   Eye,
   EyeOff,
   Laptop,
@@ -239,6 +240,7 @@ export function AuthViews({ onLoginSuccess }) {
             </div>
 
             <div className="landing-visual">
+              <img src="/assets/get-start.png" alt="" className="hero-bg-img" />
               <div className="landing-visual-card">
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                   <span style={{ fontWeight: 800, fontSize: 16 }}>Welcome to Renty</span>
@@ -349,6 +351,7 @@ export function AuthViews({ onLoginSuccess }) {
     <div className="auth-split-wrapper">
       <div className="auth-split-card">
         <div className="auth-brand-panel">
+          <img src="/assets/get-start.png" alt="" className="hero-bg-img" />
           <button
             type="button"
             onClick={() => switchMode('welcome')}
@@ -491,8 +494,8 @@ export function AuthViews({ onLoginSuccess }) {
 
           {mode === 'login' ? (
             <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div style={{ position: 'relative' }}>
-                <Mail size={17} style={{ position: 'absolute', left: 14, top: 15, color: 'var(--accent-start)' }} />
+              <div className="input-icon-wrap">
+                <span className="input-icon-left"><Mail size={17} /></span>
                 <input
                   className="glass-input"
                   style={{ paddingLeft: 42 }}
@@ -505,8 +508,8 @@ export function AuthViews({ onLoginSuccess }) {
                 />
               </div>
 
-              <div style={{ position: 'relative' }}>
-                <Lock size={17} style={{ position: 'absolute', left: 14, top: 15, color: 'var(--accent-start)' }} />
+              <div className="input-icon-wrap">
+                <span className="input-icon-left"><Lock size={17} /></span>
                 <input
                   className="glass-input"
                   style={{ paddingLeft: 42, paddingRight: 42 }}
@@ -519,9 +522,10 @@ export function AuthViews({ onLoginSuccess }) {
                 />
                 <button
                   type="button"
+                  className="input-icon-right"
                   aria-label={showPass ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPass(!showPass)}
-                  style={{ position: 'absolute', right: 12, top: 13, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-secondary)' }}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer' }}
                 >
                   {showPass ? <Eye size={18} /> : <EyeOff size={18} />}
                 </button>
@@ -591,8 +595,8 @@ export function AuthViews({ onLoginSuccess }) {
             </form>
           ) : (
             <form onSubmit={handleSignup} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ position: 'relative' }}>
-                <User size={17} style={{ position: 'absolute', left: 14, top: 15, color: 'var(--accent-start)' }} />
+              <div className="input-icon-wrap">
+                <span className="input-icon-left"><User size={17} /></span>
                 <input
                   className="glass-input"
                   style={{ paddingLeft: 42 }}
@@ -604,8 +608,8 @@ export function AuthViews({ onLoginSuccess }) {
                 />
               </div>
 
-              <div style={{ position: 'relative' }}>
-                <Mail size={17} style={{ position: 'absolute', left: 14, top: 15, color: 'var(--accent-start)' }} />
+              <div className="input-icon-wrap">
+                <span className="input-icon-left"><Mail size={17} /></span>
                 <input
                   className="glass-input"
                   style={{ paddingLeft: 42 }}
@@ -618,8 +622,8 @@ export function AuthViews({ onLoginSuccess }) {
                 />
               </div>
 
-              <div style={{ position: 'relative' }}>
-                <Phone size={17} style={{ position: 'absolute', left: 14, top: 15, color: 'var(--accent-start)' }} />
+              <div className="input-icon-wrap">
+                <span className="input-icon-left"><Phone size={17} /></span>
                 <input
                   className="glass-input"
                   style={{ paddingLeft: 42 }}
@@ -632,11 +636,11 @@ export function AuthViews({ onLoginSuccess }) {
                 />
               </div>
 
-              <div style={{ position: 'relative' }}>
-                <Users size={17} style={{ position: 'absolute', left: 14, top: 15, color: 'var(--accent-start)', pointerEvents: 'none' }} />
+              <div className="input-icon-wrap">
+                <span className="input-icon-left"><Users size={17} /></span>
                 <select
-                  className="glass-input"
-                  style={{ paddingLeft: 42 }}
+                  className="glass-input glass-select"
+                  style={{ paddingLeft: 42, paddingRight: 38 }}
                   aria-label="Gender"
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
@@ -645,10 +649,13 @@ export function AuthViews({ onLoginSuccess }) {
                   <option value="Female">Female</option>
                   <option value="Other">Other</option>
                 </select>
+                <span className="input-icon-right" style={{ pointerEvents: 'none' }}>
+                  <ChevronDown size={16} />
+                </span>
               </div>
 
-              <div style={{ position: 'relative' }}>
-                <Lock size={17} style={{ position: 'absolute', left: 14, top: 15, color: 'var(--accent-start)' }} />
+              <div className="input-icon-wrap">
+                <span className="input-icon-left"><Lock size={17} /></span>
                 <input
                   className="glass-input"
                   style={{ paddingLeft: 42, paddingRight: 42 }}
@@ -661,9 +668,10 @@ export function AuthViews({ onLoginSuccess }) {
                 />
                 <button
                   type="button"
+                  className="input-icon-right"
                   aria-label={showPass ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPass(!showPass)}
-                  style={{ position: 'absolute', right: 12, top: 13, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-secondary)' }}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer' }}
                 >
                   {showPass ? <Eye size={18} /> : <EyeOff size={18} />}
                 </button>
