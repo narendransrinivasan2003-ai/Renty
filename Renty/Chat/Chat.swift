@@ -28,6 +28,8 @@ class CometChatViewModel: ObservableObject {
                 DispatchQueue.main.async {
                     self.errorMessage = error.errorDescription
                 }
+            @unknown default:
+                break
             }
         }
     }
@@ -45,6 +47,8 @@ class CometChatViewModel: ObservableObject {
                 DispatchQueue.main.async {
                     self.errorMessage = error.errorDescription
                 }
+            @unknown default:
+                break
             }
         }
     }
@@ -61,6 +65,8 @@ class CometChatViewModel: ObservableObject {
                 DispatchQueue.main.async {
                     self.errorMessage = error.errorDescription
                 }
+            @unknown default:
+                break
             }
         }
     }
@@ -168,41 +174,389 @@ struct ConversationsView: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
 
-struct DirectChatView: UIViewControllerRepresentable {
+struct ChatMessageItem: Identifiable, Equatable {
+    let id: String
+    let text: String
+    let isFromMe: Bool
+    let timeText: String
+}
+
+final class DirectChatThreadViewModel: ObservableObject, CometChatMessageDelegate {
+    @Published var messages: [ChatMessageItem] = []
+    @Published var isLoading = false
+
+    let receiverUser: User
+    private let listenerID: String
+    private var myUID: String { CometChat.getLoggedInUser()?.uid ?? "" }
+
+    init(receiverUser: User) {
+        self.receiverUser = receiverUser
+        self.listenerID = "DirectChat_\(receiverUser.uid ?? UUID().uuidString)"
+        CometChat.addMessageListener(listenerID, self)
+        fetchHistory()
+    }
+
+    deinit {
+        CometChat.removeMessageListener(listenerID)
+    }
+
+    func fetchHistory() {
+        guard let uid = receiverUser.uid else { return }
+        isLoading = true
+        let request = MessagesRequest.MessageRequestBuilder()
+            .set(uid: uid)
+            .set(limit: 50)
+            .build()
+
+        request.fetchPrevious { [weak self] fetched in
+            guard let self else { return }
+            let items = (fetched ?? []).compactMap { self.mapMessage($0) }
+            DispatchQueue.main.async {
+                self.isLoading = false
+                self.messages = items
+            }
+        } onError: { [weak self] _ in
+            DispatchQueue.main.async {
+                self?.isLoading = false
+            }
+        }
+    }
+
+    func sendText(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let uid = receiverUser.uid else { return }
+
+        let tempID = UUID().uuidString
+        let nowText = Self.formatTime(Date())
+        DispatchQueue.main.async {
+            self.messages.append(ChatMessageItem(id: tempID, text: trimmed, isFromMe: true, timeText: nowText))
+        }
+
+        let msg = TextMessage(receiverUid: uid, text: trimmed, receiverType: .user)
+        CometChat.sendTextMessage(message: msg) { [weak self] sent in
+            guard let self else { return }
+            DispatchQueue.main.async {
+                if let idx = self.messages.firstIndex(where: { $0.id == tempID }) {
+                    self.messages[idx] = ChatMessageItem(
+                        id: "\(sent.id)",
+                        text: sent.text,
+                        isFromMe: true,
+                        timeText: Self.formatTime(Date(timeIntervalSince1970: TimeInterval(sent.sentAt)))
+                    )
+                }
+            }
+        } onError: { _ in }
+    }
+
+    func onTextMessageReceived(textMessage: TextMessage) {
+        guard textMessage.senderUid == receiverUser.uid,
+              let item = mapMessage(textMessage) else { return }
+        DispatchQueue.main.async {
+            if !self.messages.contains(where: { $0.id == item.id }) {
+                self.messages.append(item)
+            }
+        }
+    }
+
+    private func mapMessage(_ base: BaseMessage) -> ChatMessageItem? {
+        guard let textMsg = base as? TextMessage else { return nil }
+        let isMe = textMsg.senderUid == myUID
+        let date = Date(timeIntervalSince1970: TimeInterval(textMsg.sentAt))
+        return ChatMessageItem(
+            id: "\(textMsg.id)",
+            text: textMsg.text,
+            isFromMe: isMe,
+            timeText: Self.formatTime(date)
+        )
+    }
+
+    private static func formatTime(_ date: Date) -> String {
+        let df = DateFormatter()
+        df.timeStyle = .short
+        return df.string(from: date)
+    }
+}
+
+struct DirectChatView: View {
     let user: User
     var resolvedName: String? = nil
 
-    func makeUIViewController(context: Context) -> UIViewController {
-        if let resolvedName, !resolvedName.isEmpty {
-            user.name = resolvedName
-        } else if let raw = user.name, raw.contains("@") {
-            user.name = (raw.components(separatedBy: "@").first ?? raw).capitalized
-        }
-        let indigo = UIColor(red: 0.31, green: 0.27, blue: 0.90, alpha: 1.0)
-        let headerStyle = MessageHeaderStyle()
-            .set(backIconTint: indigo)
-            .set(detailIconTint: indigo)
-            .set(onlineStatusColor: .systemGreen)
-            .set(background: UIColor.white.withAlphaComponent(0.85))
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var threadVM: DirectChatThreadViewModel
+    @State private var draftText: String = ""
 
-        let composerStyle = MessageComposerStyle()
-            .set(inputBackground: .white)
-            .set(inputCornerRadius: CometChatCornerStyle(cornerRadius: 22))
-            .set(textColor: UIColor(red: 0.08, green: 0.10, blue: 0.16, alpha: 1.0))
-            .set(placeHolderTextColor: UIColor(red: 0.45, green: 0.48, blue: 0.56, alpha: 1.0))
-            .set(attachmentIconTint: indigo)
-            .set(sendIconTint: indigo)
-            .set(dividerTint: .clear)
-            .set(background: UIColor.white.withAlphaComponent(0.85))
-
-        let chatVC = CometChatMessages()
-        chatVC.set(user: user)
-        chatVC.set(messagesStyle: MessagesStyle().set(background: .clear))
-        chatVC.set(messageHeaderConfiguration: MessageHeaderConfiguration().set(messageHeaderStyle: headerStyle))
-        chatVC.set(messageComposerConfiguration: MessageComposerConfiguration().set(messageComposerStyle: composerStyle))
-        chatVC.view.backgroundColor = .clear
-        return chatVC
+    init(user: User, resolvedName: String? = nil) {
+        self.user = user
+        self.resolvedName = resolvedName
+        _threadVM = StateObject(wrappedValue: DirectChatThreadViewModel(receiverUser: user))
     }
 
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+    private var displayTitle: String {
+        if let resolvedName, !resolvedName.isEmpty { return resolvedName }
+        let raw = (user.name ?? user.uid ?? "Owner").trimmingCharacters(in: .whitespacesAndNewlines)
+        if raw.contains("@") {
+            return (raw.components(separatedBy: "@").first ?? raw).capitalized
+        }
+        return raw
+    }
+
+    private var initials: String {
+        let parts = displayTitle.split(separator: " ")
+        if parts.count >= 2, let f = parts[0].first, let s = parts[1].first {
+            return "\(f)\(s)".uppercased()
+        }
+        return String(displayTitle.prefix(2)).uppercased()
+    }
+
+    private var todayLabel: String {
+        let df = DateFormatter()
+        df.dateFormat = "MMM d, yyyy"
+        return "Today, \(df.string(from: Date()))"
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Purple-Indigo Gradient Header
+            HStack(spacing: 12) {
+                Button { dismiss() } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(width: 34, height: 34)
+                }
+
+                ZStack(alignment: .bottomTrailing) {
+                    Circle()
+                        .fill(Color.white.opacity(0.22))
+                        .frame(width: 42, height: 42)
+                        .overlay(Circle().stroke(Color.white.opacity(0.85), lineWidth: 1.5))
+                        .overlay(
+                            Text(initials)
+                                .font(.system(size: 15, weight: .bold, design: .rounded))
+                                .foregroundColor(.white)
+                        )
+
+                    Circle()
+                        .fill(user.status == .online ? Color.green : Color.gray)
+                        .frame(width: 11, height: 11)
+                        .overlay(Circle().stroke(Color(red: 0.31, green: 0.27, blue: 0.90), lineWidth: 2))
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(displayTitle)
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+
+                    HStack(spacing: 5) {
+                        Circle()
+                            .fill(user.status == .online ? Color.green : Color.white.opacity(0.6))
+                            .frame(width: 7, height: 7)
+                        Text(user.status == .online ? "Online now" : "Offline")
+                            .font(.system(size: 12))
+                            .foregroundColor(.white.opacity(0.88))
+                    }
+                }
+
+                Spacer()
+
+                HStack(spacing: 10) {
+                    Button { threadVM.sendText("Can we hop on a quick voice call?") } label: {
+                        Image(systemName: "phone")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(.white)
+                            .frame(width: 34, height: 34)
+                            .background(Circle().fill(Color.white.opacity(0.15)))
+                    }
+                    Button { threadVM.sendText("Would you like a quick video tour of the item?") } label: {
+                        Image(systemName: "video")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(.white)
+                            .frame(width: 34, height: 34)
+                            .background(Circle().fill(Color.white.opacity(0.15)))
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 52)
+            .padding(.bottom, 14)
+            .background(
+                LinearGradient(
+                    colors: [Color(red: 0.31, green: 0.27, blue: 0.90), Color(red: 0.43, green: 0.16, blue: 0.85)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+
+            // Messages Scroll Area
+            ScrollViewReader { proxy in
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 14) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "calendar")
+                                .font(.caption2)
+                            Text(todayLabel)
+                                .font(.caption.weight(.semibold))
+                        }
+                        .foregroundColor(RentyPalette.accentStart)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(RentyPalette.accentSoft))
+                        .padding(.top, 12)
+
+                        ForEach(threadVM.messages) { msg in
+                            HStack(alignment: .bottom, spacing: 8) {
+                                if msg.isFromMe { Spacer(minLength: 48) }
+
+                                if !msg.isFromMe {
+                                    Circle()
+                                        .fill(
+                                            LinearGradient(
+                                                colors: [RentyPalette.accentStart, RentyPalette.accentEnd],
+                                                startPoint: .topLeading,
+                                                endPoint: .bottomTrailing
+                                            )
+                                        )
+                                        .frame(width: 28, height: 28)
+                                        .overlay(
+                                            Text(initials)
+                                                .font(.system(size: 10, weight: .bold))
+                                                .foregroundColor(.white)
+                                        )
+                                }
+
+                                VStack(alignment: msg.isFromMe ? .trailing : .leading, spacing: 4) {
+                                    Text(msg.text)
+                                        .font(.system(size: 15))
+                                        .foregroundColor(msg.isFromMe ? .white : RentyPalette.inkPrimary)
+                                        .padding(.horizontal, 14)
+                                        .padding(.vertical, 10)
+                                        .background(
+                                            Group {
+                                                if msg.isFromMe {
+                                                    LinearGradient(
+                                                        colors: [Color(red: 0.36, green: 0.13, blue: 0.71), Color(red: 0.49, green: 0.23, blue: 0.93)],
+                                                        startPoint: .topLeading,
+                                                        endPoint: .bottomTrailing
+                                                    )
+                                                } else {
+                                                    Color.white
+                                                }
+                                            }
+                                        )
+                                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                        .shadow(color: Color.black.opacity(0.06), radius: 6, y: 3)
+
+                                    HStack(spacing: 4) {
+                                        Text(msg.timeText)
+                                            .font(.system(size: 10.5))
+                                            .foregroundColor(RentyPalette.inkSecondary)
+                                        if msg.isFromMe {
+                                            Image(systemName: "checkmark.circle.fill")
+                                                .font(.system(size: 10))
+                                                .foregroundColor(RentyPalette.accentStart)
+                                        }
+                                    }
+                                }
+
+                                if !msg.isFromMe { Spacer(minLength: 48) }
+                            }
+                            .id(msg.id)
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 12)
+                }
+                .onChange(of: threadVM.messages.count) { _ in
+                    if let lastID = threadVM.messages.last?.id {
+                        withAnimation { proxy.scrollTo(lastID, anchor: .bottom) }
+                    }
+                }
+            }
+
+            // Quick Action Chips
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    quickChip(icon: "house.fill", title: "Send Listing") {
+                        threadVM.sendText("Here are the rental item details.")
+                    }
+                    quickChip(icon: "calendar", title: "Schedule Visit") {
+                        threadVM.sendText("Can we schedule a pickup / visit this weekend?")
+                    }
+                    quickChip(icon: "location.fill", title: "Share Location") {
+                        threadVM.sendText("Please share your pickup location.")
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+            }
+
+            // Pill Composer
+            HStack(spacing: 10) {
+                Button { draftText += " 👍" } label: {
+                    Image(systemName: "face.smiling")
+                        .font(.system(size: 20))
+                        .foregroundColor(RentyPalette.inkSecondary)
+                }
+
+                TextField("Type a message...", text: $draftText)
+                    .font(.system(size: 15))
+                    .foregroundColor(RentyPalette.inkPrimary)
+
+                Button { threadVM.sendText("📄 Rental details shared.") } label: {
+                    Image(systemName: "paperclip")
+                        .font(.system(size: 17))
+                        .foregroundColor(RentyPalette.inkSecondary)
+                }
+
+                Button { threadVM.sendText("📷 Shared item photo.") } label: {
+                    Image(systemName: "camera")
+                        .font(.system(size: 17))
+                        .foregroundColor(RentyPalette.inkSecondary)
+                }
+
+                Button {
+                    let text = draftText
+                    draftText = ""
+                    threadVM.sendText(text)
+                } label: {
+                    Image(systemName: "paperplane.fill")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(width: 38, height: 38)
+                        .background(
+                            LinearGradient(
+                                colors: [Color(red: 0.31, green: 0.27, blue: 0.90), Color(red: 0.49, green: 0.23, blue: 0.93)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .clipShape(Circle())
+                }
+                .disabled(draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            .padding(.leading, 14)
+            .padding(.trailing, 6)
+            .padding(.vertical, 6)
+            .background(Capsule().fill(Color.white).shadow(color: Color.black.opacity(0.08), radius: 10, y: 4))
+            .padding(.horizontal, 14)
+            .padding(.bottom, 22)
+        }
+    }
+
+    private func quickChip(icon: String, title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.system(size: 11, weight: .bold))
+                Text(title)
+                    .font(.system(size: 12.5, weight: .bold))
+            }
+            .foregroundColor(RentyPalette.accentStart)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(Color.white.opacity(0.92)))
+            .overlay(Capsule().stroke(RentyPalette.accentStart.opacity(0.22), lineWidth: 1))
+        }
+    }
 }

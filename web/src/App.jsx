@@ -140,16 +140,20 @@ export default function App() {
   const handleChatWithOwner = (item, resolvedName) => {
     const ownerEmail = item.useremail
     const displayName = resolvedName || ownerEmail.split('@')[0]
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     setChats((prev) => {
       const exists = prev.find((c) => c.email === ownerEmail)
-      if (exists) return prev
+      if (exists) {
+        return prev.map((c) => (c.email === ownerEmail ? { ...c, product: item } : c))
+      }
       return [
         {
           email: ownerEmail,
           name: displayName,
           unread: 0,
+          product: item,
           messages: [
-            { fromMe: true, text: `Hi! Is "${item.name}" available for rent?`, time: 'Now' }
+            { fromMe: true, text: `Hi! Is "${item.name}" available for rent?`, time: now }
           ]
         },
         ...prev
@@ -386,6 +390,7 @@ export default function App() {
             onSelectChat={setActiveChatEmail}
             onSendMessage={handleSendChatMessage}
             onRefresh={loadAllProducts}
+            onViewProduct={(item) => setSelectedProduct(item)}
           />
         )}
 
