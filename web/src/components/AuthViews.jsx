@@ -19,12 +19,12 @@ import {
 import { loginUser, signupUser } from '../api'
 
 const LANDING_CATEGORIES = [
-  { label: 'Cars', img: '/assets/cat-car.png' },
-  { label: 'Bikes', img: '/assets/cat-bike.png' },
-  { label: 'Laptops', img: '/assets/cat-laptop.png' },
-  { label: 'Cameras', img: '/assets/cat-camera.png' },
-  { label: 'Phones', img: '/assets/cat-phone.png' },
-  { label: 'Fashion', img: '/assets/cat-fashion.png' }
+  { label: 'Cars', sub: 'Sedans & SUVs', img: '/assets/cat-car-real.png' },
+  { label: 'Bikes', sub: 'City & Touring', img: '/assets/cat-bike-real.png' },
+  { label: 'Laptops', sub: 'Work & Creative', img: '/assets/cat-laptop-real.png' },
+  { label: 'Cameras', sub: 'DSLR & Lenses', img: '/assets/cat-camera-real.png' },
+  { label: 'Phones', sub: 'Flagship Gear', img: '/assets/cat-phone-real.png' },
+  { label: 'Fashion', sub: 'Event & Daily', img: '/assets/cat-fashion-real.png' }
 ]
 
 const LANDING_STEPS = [
@@ -261,17 +261,16 @@ export function AuthViews({ onLoginSuccess }) {
           <section id="categories" style={{ marginBottom: 16 }}>
             <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 16 }}>Popular Categories</h2>
             <div className="landing-cat-grid">
-              {LANDING_CATEGORIES.map(({ label, img }) => (
+              {LANDING_CATEGORIES.map(({ label, sub, img }) => (
                 <button
                   key={label}
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="glass-card landing-cat-card"
+                  className="landing-cat-card"
                 >
-                  <div className="landing-cat-img-wrap">
-                    <img src={img} alt={label} className="landing-cat-img" />
-                  </div>
-                  <span>{label}</span>
+                  <img src={img} alt={label} className="landing-cat-img" />
+                  <span className="landing-cat-label">{label}</span>
+                  <span className="landing-cat-sub">{sub}</span>
                 </button>
               ))}
             </div>

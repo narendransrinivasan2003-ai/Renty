@@ -470,45 +470,71 @@ body {
 .landing-cat-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 52px;
 }
 
 .landing-cat-card {
-  padding: 14px 12px 16px;
+  position: relative;
+  height: 185px;
+  padding: 16px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 30px rgba(24, 34, 78, 0.10);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  align-items: flex-start;
+  text-align: left;
   cursor: pointer;
-  color: var(--ink-primary);
-  font-weight: 700;
-  font-size: 14px;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  background: #1a2035;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .landing-cat-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 32px rgba(79, 70, 229, 0.14);
-}
-
-.landing-cat-img-wrap {
-  width: 68px;
-  height: 68px;
-  border-radius: 18px;
-  background: rgba(242, 245, 252, 0.9);
-  border: 1px solid rgba(210, 218, 238, 0.8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 6px;
+  transform: translateY(-4px);
+  box-shadow: 0 18px 38px rgba(79, 70, 229, 0.20);
 }
 
 .landing-cat-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+  z-index: 0;
+}
+
+.landing-cat-card:hover .landing-cat-img {
+  transform: scale(1.07);
+}
+
+.landing-cat-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(12, 16, 36, 0.82) 0%, rgba(12, 16, 36, 0.22) 55%, transparent 100%);
+  z-index: 1;
+}
+
+.landing-cat-label {
+  position: relative;
+  z-index: 2;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.landing-cat-sub {
+  position: relative;
+  z-index: 2;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 2px;
 }
 
 .auth-split-wrapper {
