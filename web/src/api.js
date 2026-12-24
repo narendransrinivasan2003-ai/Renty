@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE || '/backend'
+const API_BASE = import.meta.env.VITE_API_BASE || '/backend_2'
 
 async function postForm(endpoint, fields = {}) {
   const form = new FormData()
