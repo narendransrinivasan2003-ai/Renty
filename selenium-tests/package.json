@@ -1,0 +1,15 @@
+{
+  "name": "renty-selenium-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end Selenium WebDriver test suite with Excel analysis report for Renty Web",
+  "scripts": {
+    "test": "node e2e.test.js",
+    "test:headless": "HEADLESS=true node e2e.test.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "selenium-webdriver": "^4.27.0"
+  }
+}

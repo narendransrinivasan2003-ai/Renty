@@ -1,0 +1,13 @@
+{
+  "name": "renty-load-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Baseline and load testing suite (100 concurrent virtual users for 1 minute) with Excel analysis report for Renty",
+  "scripts": {
+    "test": "node loadTest.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}

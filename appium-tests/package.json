@@ -1,0 +1,16 @@
+{
+  "name": "renty-appium-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end Appium mobile test suite with Excel analysis report for Renty",
+  "scripts": {
+    "test": "node e2e.test.js",
+    "test:android": "PLATFORM=android node e2e.test.js",
+    "test:ios": "PLATFORM=ios node e2e.test.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "webdriverio": "^9.4.0"
+  }
+}
