@@ -251,20 +251,25 @@ fileprivate struct ConversationGlassRow: View {
     var body: some View {
         HStack(spacing: 14) {
             ZStack(alignment: .bottomTrailing) {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [RentyPalette.accentStart, RentyPalette.accentEnd],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                if let avatarURL = user.avatar, let url = URL(string: avatarURL) {
+                    AsyncImage(url: url) { phase in
+                        if let img = phase.image {
+                            img.resizable().scaledToFill()
+                        } else {
+                            Image("avatar_male").resizable().scaledToFill()
+                        }
+                    }
                     .frame(width: 52, height: 52)
-                    .overlay(
-                        Text(initials)
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
-                    )
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                } else {
+                    Image("avatar_male")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 52, height: 52)
+                        .clipShape(Circle())
+                        .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                }
 
                 if user.status == .online {
                     Circle()

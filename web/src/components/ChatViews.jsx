@@ -40,6 +40,11 @@ export function ChatsView({
   })
 
   const activeChat = chats.find((c) => c.email === activeChatEmail) || null
+  const getAvatarSrc = (chat) =>
+    chat?.avatar ||
+    ((chat?.gender || '').trim().toLowerCase() === 'female'
+      ? '/assets/avatar_female.png'
+      : '/assets/avatar_male.png')
   const todayLabel = new Date().toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -132,7 +137,7 @@ export function ChatsView({
           ) : (
             visibleChats.map((c) => {
               const isSelected = activeChat?.email === c.email
-              const initials = c.name.slice(0, 2).toUpperCase()
+              const avatarSrc = getAvatarSrc(c)
               return (
                 <button
                   key={c.email}
@@ -150,21 +155,18 @@ export function ChatsView({
                   }}
                 >
                   <div style={{ position: 'relative', flexShrink: 0 }}>
-                    <div
+                    <img
+                      src={avatarSrc}
+                      alt={c.name}
                       style={{
                         width: 44,
                         height: 44,
                         borderRadius: '50%',
-                        background: 'linear-gradient(135deg, var(--accent-start), var(--accent-end))',
-                        color: '#fff',
-                        fontWeight: 700,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
+                        objectFit: 'cover',
+                        border: '1.5px solid #fff',
+                        boxShadow: '0 4px 12px rgba(24,34,78,0.12)'
                       }}
-                    >
-                      {initials}
-                    </div>
+                    />
                     <span
                       style={{
                         position: 'absolute',
@@ -223,23 +225,17 @@ export function ChatsView({
                 </button>
 
                 <div style={{ position: 'relative', flexShrink: 0 }}>
-                  <div
+                  <img
+                    src={getAvatarSrc(activeChat)}
+                    alt={activeChat.name}
                     style={{
                       width: 42,
                       height: 42,
                       borderRadius: '50%',
-                      background: 'rgba(255,255,255,0.22)',
-                      border: '1.5px solid rgba(255,255,255,0.8)',
-                      color: '#fff',
-                      fontWeight: 800,
-                      fontSize: 15,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
+                      objectFit: 'cover',
+                      border: '2px solid rgba(255,255,255,0.9)'
                     }}
-                  >
-                    {activeChat.name.slice(0, 2).toUpperCase()}
-                  </div>
+                  />
                   <span
                     style={{
                       position: 'absolute',
@@ -380,23 +376,18 @@ export function ChatsView({
                 >
                   <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
                     {!m.fromMe && (
-                      <div
+                      <img
+                        src={getAvatarSrc(activeChat)}
+                        alt={activeChat.name}
                         style={{
                           width: 28,
                           height: 28,
                           borderRadius: '50%',
-                          background: 'linear-gradient(135deg, var(--accent-start), var(--accent-end))',
-                          color: '#fff',
-                          fontSize: 11,
-                          fontWeight: 700,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          objectFit: 'cover',
+                          border: '1px solid rgba(255,255,255,0.9)',
                           flexShrink: 0
                         }}
-                      >
-                        {activeChat.name.slice(0, 2).toUpperCase()}
-                      </div>
+                      />
                     )}
                     <div
                       style={{

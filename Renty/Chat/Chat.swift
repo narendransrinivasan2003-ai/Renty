@@ -326,15 +326,25 @@ struct DirectChatView: View {
                 }
 
                 ZStack(alignment: .bottomTrailing) {
-                    Circle()
-                        .fill(Color.white.opacity(0.22))
+                    if let avatarURL = user.avatar, let url = URL(string: avatarURL) {
+                        AsyncImage(url: url) { phase in
+                            if let img = phase.image {
+                                img.resizable().scaledToFill()
+                            } else {
+                                Image("avatar_male").resizable().scaledToFill()
+                            }
+                        }
                         .frame(width: 42, height: 42)
+                        .clipShape(Circle())
                         .overlay(Circle().stroke(Color.white.opacity(0.85), lineWidth: 1.5))
-                        .overlay(
-                            Text(initials)
-                                .font(.system(size: 15, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
-                        )
+                    } else {
+                        Image("avatar_male")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 42, height: 42)
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Color.white.opacity(0.85), lineWidth: 1.5))
+                    }
 
                     Circle()
                         .fill(user.status == .online ? Color.green : Color.gray)
@@ -409,20 +419,12 @@ struct DirectChatView: View {
                                 if msg.isFromMe { Spacer(minLength: 48) }
 
                                 if !msg.isFromMe {
-                                    Circle()
-                                        .fill(
-                                            LinearGradient(
-                                                colors: [RentyPalette.accentStart, RentyPalette.accentEnd],
-                                                startPoint: .topLeading,
-                                                endPoint: .bottomTrailing
-                                            )
-                                        )
+                                    Image("avatar_male")
+                                        .resizable()
+                                        .scaledToFill()
                                         .frame(width: 28, height: 28)
-                                        .overlay(
-                                            Text(initials)
-                                                .font(.system(size: 10, weight: .bold))
-                                                .foregroundColor(.white)
-                                        )
+                                        .clipShape(Circle())
+                                        .overlay(Circle().stroke(Color.white, lineWidth: 1))
                                 }
 
                                 VStack(alignment: msg.isFromMe ? .trailing : .leading, spacing: 4) {
