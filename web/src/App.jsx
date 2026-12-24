@@ -539,8 +539,14 @@ export default function App() {
       </div>
 
       {/* AI Floating Action Button */}
-      <button className="fab-ai" onClick={() => setShowAI(true)} title="Renty AI Assistant">
-        <Sparkles size={24} />
+      <button
+        className="fab-ai"
+        onClick={() => setShowAI((prev) => !prev)}
+        aria-expanded={showAI}
+        aria-label={showAI ? 'Close Renty AI chat' : 'Open Renty AI chat'}
+        title="Renty AI Assistant"
+      >
+        {showAI ? <X size={24} /> : <Sparkles size={24} />}
       </button>
 
       {/* Product Detail Modal */}
@@ -615,50 +621,119 @@ export default function App() {
         </div>
       )}
 
-      {/* Renty AI Modal */}
+      {/* Renty AI Side Chat Widget */}
       {showAI && (
-        <div className="modal-backdrop" onClick={() => setShowAI(false)}>
-          <div className="glass-card modal-panel" onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Sparkles size={20} color="var(--accent-start)" />
-                <h3 style={{ fontSize: 18, fontWeight: 800 }}>Renty AI</h3>
+        <aside className="ai-chat-widget" aria-label="Renty AI chat">
+          <div
+            style={{
+              padding: '14px 16px',
+              background: 'linear-gradient(135deg, var(--accent-start), var(--accent-end))',
+              color: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: '50%',
+                  background: 'rgba(255,255,255,0.2)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <Sparkles size={18} />
+              </span>
+              <div>
+                <h3 style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.2 }}>Renty AI</h3>
+                <span style={{ fontSize: 11.5, opacity: 0.88 }}>Online · Rental Assistant</span>
               </div>
-              <button className="glass-pill" onClick={() => setShowAI(false)} style={{ width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                <X size={16} />
-              </button>
             </div>
-            <div style={{ maxHeight: 300, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {aiMessages.map((m, i) => (
-                <div
-                  key={i}
-                  style={{
-                    alignSelf: m.fromMe ? 'flex-end' : 'flex-start',
-                    maxWidth: '80%',
-                    padding: '10px 14px',
-                    borderRadius: 16,
-                    fontSize: 14,
-                    background: m.fromMe ? 'linear-gradient(135deg, var(--accent-start), var(--accent-end))' : 'rgba(255,255,255,0.9)',
-                    color: m.fromMe ? '#fff' : 'var(--ink-primary)'
-                  }}
-                >
-                  {m.text}
-                </div>
-              ))}
-            </div>
-            <form onSubmit={handleSendAI} style={{ display: 'flex', gap: 8 }}>
-              <input
-                className="glass-input"
-                placeholder="Ask about rentals..."
-                value={aiDraft}
-                onChange={(e) => setAiDraft(e.target.value)}
-              />
-              <button className="btn-primary" type="submit" disabled={!aiDraft.trim()}>
-                <Send size={16} />
-              </button>
-            </form>
+            <button
+              type="button"
+              onClick={() => setShowAI(false)}
+              aria-label="Close Renty AI chat"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: '50%',
+                border: 'none',
+                background: 'rgba(255,255,255,0.18)',
+                color: '#fff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer'
+              }}
+            >
+              <X size={16} />
+            </button>
           </div>
-        </div>
+
+          <div
+            style={{
+              flex: 1,
+              overflowY: 'auto',
+              padding: 14,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10
+            }}
+          >
+            {aiMessages.map((m, i) => (
+              <div
+                key={i}
+                style={{
+                  alignSelf: m.fromMe ? 'flex-end' : 'flex-start',
+                  maxWidth: '82%',
+                  padding: '10px 14px',
+                  borderRadius: m.fromMe ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
+                  fontSize: 13.5,
+                  lineHeight: 1.45,
+                  background: m.fromMe
+                    ? 'linear-gradient(135deg, var(--accent-start), var(--accent-end))'
+                    : 'rgba(242, 245, 252, 0.95)',
+                  border: m.fromMe ? 'none' : '1px solid rgba(210, 218, 238, 0.8)',
+                  color: m.fromMe ? '#fff' : 'var(--ink-primary)'
+                }}
+              >
+                {m.text}
+              </div>
+            ))}
+          </div>
+
+          <form
+            onSubmit={handleSendAI}
+            style={{
+              padding: '10px 12px 12px',
+              borderTop: '1px solid rgba(210, 218, 238, 0.7)',
+              display: 'flex',
+              gap: 8,
+              background: 'rgba(255,255,255,0.72)'
+            }}
+          >
+            <input
+              className="glass-input"
+              style={{ height: 42, fontSize: 14 }}
+              placeholder="Ask about rentals..."
+              value={aiDraft}
+              onChange={(e) => setAiDraft(e.target.value)}
+            />
+            <button
+              className="btn-primary"
+              type="submit"
+              disabled={!aiDraft.trim()}
+              style={{ padding: '0 16px', height: 42 }}
+              aria-label="Send message"
+            >
+              <Send size={16} />
+            </button>
+          </form>
+        </aside>
       )}
     </>
   )

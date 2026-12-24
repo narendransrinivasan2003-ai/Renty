@@ -1,14 +1,14 @@
 import React, { useState } from 'react'
-import { Bike, Camera, Car, CheckCircle2, ChevronLeft, Laptop, Shirt, Smartphone, Upload } from 'lucide-react'
+import { Check, CheckCircle2, ChevronLeft, Upload } from 'lucide-react'
 import { addProduct } from '../api'
 
 const FLOW_CATEGORIES = [
-  { title: 'Car', subtitle: 'Comfort & Power', Icon: Car },
-  { title: 'phone', subtitle: 'Latest Models', Icon: Smartphone },
-  { title: 'Bike', subtitle: 'Fast & Fun', Icon: Bike },
-  { title: 'Camera', subtitle: 'Photography Gear', Icon: Camera },
-  { title: 'Laptop', subtitle: 'Work & Play', Icon: Laptop },
-  { title: 'Fashion', subtitle: 'Trendy Items', Icon: Shirt }
+  { title: 'Car', label: 'Car', subtitle: 'Comfort & Power', img: '/assets/cat-car-real.png' },
+  { title: 'phone', label: 'Phone', subtitle: 'Latest Models', img: '/assets/cat-phone-real.png' },
+  { title: 'Bike', label: 'Bike', subtitle: 'Fast & Fun', img: '/assets/cat-bike-real.png' },
+  { title: 'Camera', label: 'Camera', subtitle: 'Photography Gear', img: '/assets/cat-camera-real.png' },
+  { title: 'Laptop', label: 'Laptop', subtitle: 'Work & Play', img: '/assets/cat-laptop-real.png' },
+  { title: 'Fashion', label: 'Fashion', subtitle: 'Trendy Items', img: '/assets/cat-fashion-real.png' }
 ]
 
 export function AddProductView({ userEmail, onPublished, onViewMyAds }) {
@@ -126,41 +126,47 @@ export function AddProductView({ userEmail, onPublished, onViewMyAds }) {
 
       {step === 1 && (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 14, marginBottom: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16, marginBottom: 22 }}>
             {FLOW_CATEGORIES.map((cat) => {
-              const Icon = cat.Icon
               const selected = category === cat.title
               return (
                 <button
                   key={cat.title}
                   type="button"
                   onClick={() => setCategory(cat.title)}
-                  className="glass-card"
+                  className="landing-cat-card"
                   style={{
-                    padding: 20,
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                    border: selected ? '2px solid var(--accent-start)' : '1px solid rgba(255,255,255,0.85)',
-                    background: selected ? 'rgba(255,255,255,0.94)' : 'rgba(255,255,255,0.72)'
+                    height: 170,
+                    border: selected ? '3px solid var(--accent-start)' : '1.5px solid rgba(255,255,255,0.92)',
+                    boxShadow: selected
+                      ? '0 0 0 4px rgba(79, 70, 229, 0.22), 0 18px 36px rgba(79, 70, 229, 0.24)'
+                      : undefined
                   }}
                 >
-                  <div
-                    style={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: 14,
-                      background: selected ? 'var(--accent-start)' : 'var(--accent-soft)',
-                      color: selected ? '#fff' : 'var(--accent-start)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      marginBottom: 12
-                    }}
-                  >
-                    <Icon size={24} />
-                  </div>
-                  <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 2 }}>{cat.title}</div>
-                  <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>{cat.subtitle}</div>
+                  <img src={cat.img} alt={cat.label} className="landing-cat-img" />
+                  {selected && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: 12,
+                        right: 12,
+                        zIndex: 2,
+                        width: 28,
+                        height: 28,
+                        borderRadius: '50%',
+                        background: 'var(--accent-start)',
+                        color: '#fff',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxShadow: '0 4px 12px rgba(79,70,229,0.4)'
+                      }}
+                    >
+                      <Check size={16} strokeWidth={3} />
+                    </span>
+                  )}
+                  <span className="landing-cat-label">{cat.label}</span>
+                  <span className="landing-cat-sub">{cat.subtitle}</span>
                 </button>
               )
             })}
