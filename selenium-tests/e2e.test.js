@@ -153,7 +153,7 @@ async function main() {
     })
 
     await runCase(driver, 'Onboarding', 'Navigate from Welcome to Auth split screen', async () => {
-      await driver.findElement(By.xpath("//button[contains(., 'Get Started')]")).click()
+      await driver.findElement(By.css('.landing-hero-grid .btn-primary')).click()
       await driver.wait(until.elementLocated(By.css('.auth-split-card')), TIMEOUT_MS)
       return 'Opened Auth split card'
     })
@@ -195,13 +195,13 @@ async function main() {
     for (const genderOpt of ['Male', 'Female', 'Other']) {
       await runCase(driver, 'Authentication', `Gender selector accepts "${genderOpt}"`, async () => {
         const sel = await driver.findElement(By.css("select[aria-label='Gender']"))
-        await sel.sendKeys(genderOpt)
+        await sel.findElement(By.css(`option[value='${genderOpt}']`)).click()
         const val = await sel.getAttribute('value')
         if (val !== genderOpt) throw new Error(`Expected ${genderOpt}, got ${val}`)
         return `Selected ${val}`
       })
     }
-    await driver.findElement(By.css("select[aria-label='Gender']")).sendKeys('Male')
+    await driver.findElement(By.css("select[aria-label='Gender'] option[value='Male']")).click()
 
     await runCase(driver, 'Authentication', 'Create new account via Sign Up form', async () => {
       await driver.findElement(By.css("input[placeholder='Full Name']")).sendKeys(testName)
@@ -375,7 +375,7 @@ async function main() {
     await runCase(driver, 'Navigation', 'Open and close Notifications modal', async () => {
       await driver.findElement(By.css("button[title='Notifications']")).click()
       await driver.wait(until.elementLocated(By.xpath("//h3[contains(., 'Notifications')]")), TIMEOUT_MS)
-      await driver.findElement(By.css('.modal-backdrop')).click()
+      await driver.findElement(By.xpath("//h3[contains(., 'Notifications')]/following-sibling::button")).click()
       return 'Notifications modal opened and closed'
     })
 
@@ -391,8 +391,8 @@ async function main() {
       return `Verified profile email ${testEmail}`
     })
 
-    await runCase(driver, 'Profile', 'Open and submit Rate Renty feedback modal', async () => {
-      await driver.findElement(By.xpath("//button[contains(., 'Rate Renty')]")).click()
+    await runCase(driver, 'Profile', 'Open and submit Feedback modal', async () => {
+      await driver.findElement(By.xpath("//button[contains(., 'Feedback')]")).click()
       await driver.wait(until.elementLocated(By.css("textarea[placeholder='Share your feedback...']")), TIMEOUT_MS)
       await driver.findElement(By.css("textarea[placeholder='Share your feedback...']")).sendKeys('Great rental experience!')
       await driver.findElement(By.xpath("//button[contains(., 'Submit Feedback')]")).click()

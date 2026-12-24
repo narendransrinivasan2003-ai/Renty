@@ -115,7 +115,7 @@ async function runCiMobileSuite() {
     ['ChatThreadVM', 'Chat/Chat.swift', 'DirectChatThreadViewModel'],
     ['ChatList', 'Chat/EmptyChat.swift', 'RootsView'],
     ['Notifications', 'Notification.swift', 'Notification'],
-    ['Feedback', 'FeedBack.swift', 'FeedBack'],
+    ['Feedback', 'FeedBack.swift', 'FeedbackView'],
     ['ApiList', 'ApiHanlder/ApiList.swift', 'ServiceApi'],
     ['ApiHandler', 'ApiHanlder/ApiHandler.swift', 'APIClient']
   ]
