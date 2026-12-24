@@ -1,0 +1,47 @@
+name: Renty Security & Vulnerability Report (300 Test Cases)
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: |
+          npm --prefix web ci
+          npm --prefix security-tests ci
+
+      - name: Start Local CI Backend & Web Preview
+        run: |
+          CI_BACKEND_PORT=8080 node load-tests/ci-backend.mjs > /tmp/ci-backend.log 2>&1 &
+          VITE_BACKEND_PROXY=http://127.0.0.1:8080 npm --prefix web run dev -- --host 127.0.0.1 --port 5173 > /tmp/vite.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5173 >/dev/null && curl -sf http://127.0.0.1:8080/backend/getproduct.php >/dev/null; then
+              echo "Backend & Web ready"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Run 300 Security & Vulnerability Test Cases
+        run: |
+          BASE_URL=http://127.0.0.1:8080/backend WEB_URL=http://127.0.0.1:5173 npm --prefix security-tests test
+
+      - name: Upload Security Excel Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renty-security-report
+          path: security-tests/reports/renty-security-report.xlsx
+          retention-days: 30

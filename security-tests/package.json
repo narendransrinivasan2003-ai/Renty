@@ -1,0 +1,13 @@
+{
+  "name": "renty-security-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "300-case OWASP & Mobile Security Verification Suite with Excel report for Renty",
+  "scripts": {
+    "test": "node securityScan.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}
