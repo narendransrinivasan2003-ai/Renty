@@ -1,9 +1,37 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { CheckCircle2, MapPin, MessageCircle, Star, X } from 'lucide-react'
-import { getProfileByEmail, productImageUrl } from '../api'
+import { fetchReviews, getProfileByEmail, productImageUrl, submitReview } from '../api'
 
 export function ProductDetailModal({ item, onClose, onChatWithOwner }) {
   const [ownerName, setOwnerName] = useState('')
+  const [reviews, setReviews] = useState([])
+  const [avgRating, setAvgRating] = useState(0)
+  const [loadingReviews, setLoadingReviews] = useState(false)
+  const [showAddReview, setShowAddReview] = useState(false)
+  const [rating, setRating] = useState(5)
+  const [feedback, setFeedback] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [reviewError, setReviewError] = useState('')
+
+  const loadReviews = useCallback(async () => {
+    if (!item?.useremail) return
+    setLoadingReviews(true)
+    try {
+      const res = await fetchReviews(item.useremail)
+      if (res?.status && Array.isArray(res.reviews)) {
+        setReviews(res.reviews)
+        setAvgRating(res.average_rating || 0)
+      } else {
+        setReviews([])
+        setAvgRating(0)
+      }
+    } catch {
+      setReviews([])
+      setAvgRating(0)
+    } finally {
+      setLoadingReviews(false)
+    }
+  }, [item?.useremail])
 
   useEffect(() => {
     if (!item?.useremail) return
@@ -12,9 +40,39 @@ export function ProductDetailModal({ item, onClose, onChatWithOwner }) {
         if (res?.full_name) setOwnerName(res.full_name)
       })
       .catch(() => {})
-  }, [item])
+    loadReviews()
+  }, [item, loadReviews])
 
   if (!item) return null
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault()
+    if (!feedback.trim()) return
+    setSubmitting(true)
+    setReviewError('')
+    try {
+      const savedUser = JSON.parse(localStorage.getItem('renty_user') || '{}')
+      const res = await submitReview({
+        user_id: savedUser.id,
+        email: item.useremail,
+        reviewer_email: savedUser.email,
+        rating,
+        feedback: feedback.trim()
+      })
+      if (res?.status) {
+        setFeedback('')
+        setRating(5)
+        setShowAddReview(false)
+        loadReviews()
+      } else {
+        setReviewError(res?.message || 'Failed to submit review')
+      }
+    } catch {
+      setReviewError('Could not reach backend server.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -79,9 +137,115 @@ export function ProductDetailModal({ item, onClose, onChatWithOwner }) {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 18, fontSize: 13, color: 'var(--ink-secondary)' }}>
-          <Star size={15} fill="#f59e0b" color="#f59e0b" />
-          <strong>5.0</strong> (Verified Renty Listing)
+        {/* Backend Reviews Section */}
+        <div style={{ marginBottom: 18 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 700 }}>
+              <Star size={16} fill="#f59e0b" color="#f59e0b" />
+              <span>
+                {reviews.length > 0 ? `${avgRating.toFixed(1)} · Review (${reviews.length})` : 'Reviews (0)'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAddReview((v) => !v)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '7px 14px',
+                borderRadius: 999,
+                border: 'none',
+                background: showAddReview
+                  ? 'rgba(210, 218, 238, 0.5)'
+                  : 'linear-gradient(135deg, var(--accent-start), var(--accent-end))',
+                color: showAddReview ? 'var(--ink-primary)' : '#fff',
+                fontSize: 12.5,
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: showAddReview ? 'none' : '0 6px 16px rgba(79, 70, 229, 0.25)'
+              }}
+            >
+              <Star size={13} fill={showAddReview ? 'none' : '#fde047'} color={showAddReview ? 'currentColor' : '#fde047'} />
+              {showAddReview ? 'Cancel' : 'Write Review'}
+            </button>
+          </div>
+
+          {showAddReview && (
+            <form onSubmit={handleReviewSubmit} className="glass-card" style={{ padding: 12, marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', gap: 6 }}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} type="button" onClick={() => setRating(n)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+                    <Star size={22} fill={rating >= n ? '#f59e0b' : 'none'} color="#f59e0b" />
+                  </button>
+                ))}
+              </div>
+              <textarea
+                className="glass-input"
+                rows={2}
+                placeholder="Write your review..."
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                style={{ height: 'auto', padding: '10px 12px' }}
+              />
+              {reviewError && <div style={{ color: '#dc2626', fontSize: 12 }}>{reviewError}</div>}
+              <button className="btn-primary" type="submit" disabled={submitting || !feedback.trim()} style={{ padding: '9px 16px', fontSize: 13 }}>
+                {submitting ? 'Submitting...' : 'Submit Review'}
+              </button>
+            </form>
+          )}
+
+          {loadingReviews ? (
+            <div style={{ fontSize: 13, color: 'var(--ink-secondary)' }}>Loading reviews...</div>
+          ) : reviews.length === 0 ? (
+            <div style={{ fontSize: 13, color: 'var(--ink-secondary)' }}>No reviews yet from backend.</div>
+          ) : (
+            <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
+              {reviews.map((r) => {
+                const reviewerAvatar =
+                  (r.gender || '').trim().toLowerCase() === 'female'
+                    ? '/assets/avatar_female.png'
+                    : '/assets/avatar_male.png'
+                return (
+                  <div key={r.id} className="glass-card" style={{ minWidth: 250, padding: 14, flexShrink: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
+                        <img
+                          src={reviewerAvatar}
+                          alt={r.author}
+                          style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #fff', flexShrink: 0 }}
+                        />
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: 13.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {r.author}
+                          </div>
+                          <div style={{ fontSize: 11, color: 'var(--ink-secondary)' }}>Verified Renter</div>
+                        </div>
+                      </div>
+                      <div
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          fontSize: 11.5,
+                          fontWeight: 700,
+                          padding: '3px 8px',
+                          borderRadius: 999,
+                          background: 'rgba(245, 158, 11, 0.14)',
+                          color: '#b45309',
+                          flexShrink: 0
+                        }}
+                      >
+                        <Star size={12} fill="#f59e0b" color="#f59e0b" />
+                        <span>{Number(r.rating).toFixed(1)}</span>
+                      </div>
+                    </div>
+                    <p style={{ fontSize: 12.5, color: 'var(--ink-secondary)', lineHeight: 1.45 }}>{r.feedback}</p>
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         <button className="btn-primary" style={{ width: '100%' }} onClick={() => onChatWithOwner(item, ownerName)}>

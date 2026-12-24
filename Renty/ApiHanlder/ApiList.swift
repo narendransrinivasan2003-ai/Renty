@@ -21,6 +21,9 @@ struct ServiceApi {
     
     static let delect_account = BaseUrl+"delete_account.php"
     
+    static let getReviews = BaseUrl+"get_reviews.php"
+    static let addReview = BaseUrl+"add_review.php"
+    
  
     
     

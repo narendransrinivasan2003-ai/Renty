@@ -94,3 +94,19 @@ export async function getProfileByEmail(email) {
   }
   return null
 }
+
+export async function fetchReviews(email) {
+  const query = email ? `?email=${encodeURIComponent(email)}` : ''
+  const res = await fetch(`${API_BASE}/get_reviews.php${query}`)
+  return res.json()
+}
+
+export async function submitReview({ user_id, email, reviewer_email, rating, feedback }) {
+  return postForm('add_review.php', {
+    user_id: user_id || '',
+    email,
+    reviewer_email: reviewer_email || '',
+    rating: String(rating),
+    feedback
+  })
+}

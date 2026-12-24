@@ -30,17 +30,26 @@ fileprivate let sampleProduct = Product(
     ownerAvatarName: nil
 )
 
-fileprivate struct Review: Identifiable {
-    let id = UUID()
+fileprivate struct ReviewItem: Identifiable, Decodable {
+    let id: Int
     let author: String
-    let text: String
+    let gender: String?
+    let feedback: String
     let rating: Double
+
+    var avatarAssetName: String {
+        (gender ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "female"
+            ? "avatar_female"
+            : "avatar_male"
+    }
 }
 
-fileprivate let sampleReviews: [Review] = [
-    Review(author: "Mr. Hens Kumar", text: "The rental car was clean, reliable, and the service was quick and efficient.", rating: 5.0),
-    Review(author: "Seenu", text: "The rental car was clean and comfortable — service was quick.", rating: 5.0),
-]
+fileprivate struct ReviewsAPIResponse: Decodable {
+    let status: Bool
+    let count: Int?
+    let average_rating: Double?
+    let reviews: [ReviewItem]?
+}
 
 // -----------------------------
 // Product Details View
@@ -49,6 +58,8 @@ struct ProductDetailsView: View {
     let item: GetProductItem
 
     @State private var showReviewSheet = false
+    @State private var reviews: [ReviewItem] = []
+    @State private var isLoadingReviews = false
     
     @StateObject private var vm = CometChatViewModel()
     
@@ -161,7 +172,14 @@ struct ProductDetailsView: View {
             .padding(.bottom, safeBottomPadding() > 0 ? safeBottomPadding() : 16)
         }
         .sheet(isPresented: $showReviewSheet) {
-            AddReviewView()
+            AddReviewView(
+                ownerEmail: item.useremail,
+                reviewerEmail: userEmail,
+                onSubmitted: { fetchReviews() }
+            )
+        }
+        .task {
+            fetchReviews()
         }
         .sheet(isPresented: $vm.isLoggedIn) {
             NavigationStack {
@@ -281,10 +299,10 @@ struct ProductDetailsView: View {
         .liquidGlassCard(cornerRadius: 18, fillOpacity: 0.80)
     }
 
-    // ✅ Get Review Button (Liquid Glass)
+    // ✅ Write Review Button (Star + Gradient Pill)
     private var reviewsHeader: some View {
         HStack {
-            Text("Review (\(sampleReviews.count))")
+            Text("Reviews (\(reviews.count))")
                 .font(.headline)
                 .foregroundColor(RentyPalette.inkPrimary)
 
@@ -293,27 +311,72 @@ struct ProductDetailsView: View {
             Button(action: {
                 showReviewSheet = true
             }) {
-                Text("Get Review")
-                    .font(.caption)
-                    .fontWeight(.semibold)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .liquidGlassPill(fillOpacity: 0.85)
-                    .foregroundColor(RentyPalette.accentStart)
+                HStack(spacing: 6) {
+                    Image(systemName: "star.fill")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(.yellow)
+                    Text("Write Review")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(.white)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(
+                    Capsule().fill(
+                        LinearGradient(
+                            colors: [RentyPalette.accentStart, RentyPalette.accentEnd],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                )
+                .shadow(color: RentyPalette.accentStart.opacity(0.28), radius: 8, y: 4)
             }
         }
         .padding(.top, 6)
     }
 
     private var reviewsHorizontal: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
-                ForEach(sampleReviews) { review in
-                    ReviewCard(review: review)
+        Group {
+            if isLoadingReviews && reviews.isEmpty {
+                ProgressView()
+                    .padding(.vertical, 12)
+            } else if reviews.isEmpty {
+                Text("No reviews yet. Be the first to leave a review!")
+                    .font(.caption)
+                    .foregroundColor(RentyPalette.inkSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+                    .liquidGlassCard(cornerRadius: 14, fillOpacity: 0.72)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(reviews) { review in
+                            ReviewCard(review: review)
+                        }
+                    }
+                    .padding(.vertical, 8)
                 }
             }
-            .padding(.vertical, 8)
         }
+    }
+
+    private func fetchReviews() {
+        var components = URLComponents(string: ServiceApi.getReviews)
+        components?.queryItems = [URLQueryItem(name: "email", value: item.useremail)]
+        guard let url = components?.url else { return }
+        isLoadingReviews = true
+        URLSession.shared.dataTask(with: url) { data, _, _ in
+            defer {
+                DispatchQueue.main.async { self.isLoadingReviews = false }
+            }
+            guard let data,
+                  let decoded = try? JSONDecoder().decode(ReviewsAPIResponse.self, from: data),
+                  decoded.status else { return }
+            DispatchQueue.main.async {
+                self.reviews = decoded.reviews ?? []
+            }
+        }.resume()
     }
 
     
@@ -495,31 +558,53 @@ struct ProductDetailsView: View {
 // Review Card
 // -----------------------------
 fileprivate struct ReviewCard: View {
-    let review: Review
+    let review: ReviewItem
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(review.author)
-                .font(.subheadline)
-                .fontWeight(.semibold)
+            HStack(spacing: 10) {
+                Image(review.avatarAssetName)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 36, height: 36)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
 
-            HStack(spacing: 6) {
-                Image(systemName: "star.fill")
-                    .foregroundColor(.orange)
-                    .font(.caption2)
-                Text(String(format: "%.1f", review.rating))
-                    .font(.caption2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(review.author)
+                        .font(.subheadline)
+                        .fontWeight(.bold)
+                        .foregroundColor(RentyPalette.inkPrimary)
+                        .lineLimit(1)
+                    Text("Verified Renter")
+                        .font(.caption2)
+                        .foregroundColor(RentyPalette.inkSecondary)
+                }
+
+                Spacer()
+
+                HStack(spacing: 4) {
+                    Image(systemName: "star.fill")
+                        .foregroundColor(.orange)
+                        .font(.caption2)
+                    Text(String(format: "%.1f", review.rating))
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(RentyPalette.inkPrimary)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(Color.orange.opacity(0.14)))
             }
 
-            Text(review.text)
+            Text(review.feedback)
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(RentyPalette.inkSecondary)
+                .multilineTextAlignment(.leading)
                 .lineLimit(3)
         }
-        .padding()
-        .frame(width: 280)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.systemBackground)))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(.systemGray5)))
+        .padding(14)
+        .frame(width: 280, alignment: .leading)
+        .liquidGlassCard(cornerRadius: 18, fillOpacity: 0.85)
     }
 }
 
@@ -527,67 +612,109 @@ fileprivate struct ReviewCard: View {
 // Add Review Screen
 // -----------------------------
 struct AddReviewView: View {
+    var ownerEmail: String = ""
+    var reviewerEmail: String = ""
+    var onSubmitted: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
-    @State private var rating: Int = 0
+    @State private var rating: Int = 5
     @State private var feedback: String = ""
+    @State private var isSubmitting = false
+    @State private var errorMsg: String?
+
+    private var ratingLabel: String {
+        switch rating {
+        case 5: return "Excellent"
+        case 4: return "Very Good"
+        case 3: return "Good"
+        case 2: return "Fair"
+        default: return "Poor"
+        }
+    }
 
     var body: some View {
         NavigationView {
-            VStack(spacing: 24) {
+            ZStack {
+                RentyLiquidBackground()
 
-                Text("Rate this Product")
-                    .font(.title3)
-                    .fontWeight(.semibold)
-                    .padding(.top, 20)
+                VStack(spacing: 20) {
+                    VStack(spacing: 14) {
+                        Text("Rate your experience")
+                            .font(.system(size: 20, weight: .bold, design: .rounded))
+                            .foregroundColor(RentyPalette.inkPrimary)
 
-                // ⭐ Star Rating
-                HStack(spacing: 12) {
-                    ForEach(1...5, id: \.self) { star in
-                        Image(systemName: star <= rating ? "star.fill" : "star")
-                            .resizable()
-                            .frame(width: 30, height: 30)
-                            .foregroundColor(.orange)
-                            .onTapGesture {
-                                rating = star
+                        HStack(spacing: 12) {
+                            ForEach(1...5, id: \.self) { star in
+                                Image(systemName: star <= rating ? "star.fill" : "star")
+                                    .font(.system(size: 30))
+                                    .foregroundColor(star <= rating ? .orange : RentyPalette.inkSecondary.opacity(0.45))
+                                    .scaleEffect(star == rating ? 1.12 : 1.0)
+                                    .onTapGesture {
+                                        withAnimation(.spring(response: 0.25)) {
+                                            rating = star
+                                        }
+                                    }
                             }
+                        }
+
+                        Text(ratingLabel)
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(RentyPalette.accentStart)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(RentyPalette.accentSoft))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(20)
+                    .liquidGlassCard(cornerRadius: 22, fillOpacity: 0.84)
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Write your review")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(RentyPalette.inkPrimary)
+
+                        ZStack(alignment: .topLeading) {
+                            if feedback.isEmpty {
+                                Text("Share how the item condition, pickup, and owner communication went...")
+                                    .font(.subheadline)
+                                    .foregroundColor(RentyPalette.inkSecondary.opacity(0.7))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 14)
+                            }
+                            TextEditor(text: $feedback)
+                                .scrollContentBackground(.hidden)
+                                .frame(height: 140)
+                                .padding(8)
+                        }
+                        .background(Color.white.opacity(0.85))
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .strokeBorder(Color(red: 0.85, green: 0.88, blue: 0.95), lineWidth: 1)
+                        )
+                    }
+                    .padding(18)
+                    .liquidGlassCard(cornerRadius: 22, fillOpacity: 0.84)
+
+                    if let errorMsg {
+                        Text(errorMsg)
+                            .font(.caption)
+                            .foregroundColor(.red)
+                    }
+
+                    Spacer()
+
+                    LiquidGlassPrimaryButton(
+                        title: isSubmitting ? "Submitting..." : "Submit Review",
+                        isLoading: isSubmitting,
+                        isDisabled: feedback.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    ) {
+                        submitReview()
                     }
                 }
-
-                // 📝 Feedback
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Your Feedback")
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-
-                    TextEditor(text: $feedback)
-                        .frame(height: 140)
-                        .padding(8)
-                        .background(Color(.systemGray6))
-                        .cornerRadius(12)
-                }
-
-                Spacer()
-
-                // 📤 Submit
-                Button(action: {
-                    print("Rating:", rating)
-                    print("Feedback:", feedback)
-                    dismiss()
-                }) {
-                    Text("Submit Review")
-                        .fontWeight(.semibold)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(
-                            RoundedRectangle(cornerRadius: 18)
-                                .fill(Color.blue)
-                        )
-                }
+                .padding(20)
             }
-            .padding(20)
-            .navigationTitle("Add Review")
+            .navigationTitle("Write Review")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -597,6 +724,46 @@ struct AddReviewView: View {
                 }
             }
         }
+    }
+
+    private func submitReview() {
+        let trimmed = feedback.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, rating >= 1, let url = URL(string: ServiceApi.addReview) else { return }
+
+        isSubmitting = true
+        errorMsg = nil
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        let boundary = "Boundary-\(UUID().uuidString)"
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+
+        var body = Data()
+        let params: [String: String] = [
+            "email": ownerEmail,
+            "reviewer_email": reviewerEmail,
+            "rating": "\(rating)",
+            "feedback": trimmed
+        ]
+        for (k, v) in params {
+            body.append("--\(boundary)\r\n".data(using: .utf8)!)
+            body.append("Content-Disposition: form-data; name=\"\(k)\"\r\n\r\n".data(using: .utf8)!)
+            body.append("\(v)\r\n".data(using: .utf8)!)
+        }
+        body.append("--\(boundary)--\r\n".data(using: .utf8)!)
+        request.httpBody = body
+
+        URLSession.shared.dataTask(with: request) { data, _, error in
+            DispatchQueue.main.async {
+                self.isSubmitting = false
+                if let error {
+                    self.errorMsg = error.localizedDescription
+                    return
+                }
+                self.onSubmitted?()
+                self.dismiss()
+            }
+        }.resume()
     }
 }
 
